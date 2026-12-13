@@ -1,0 +1,7 @@
+# Procedural walker: two-bone foot IK with pelvis solver
+render width=480 height=320 frames=120 steps=2 delay=3 title="IK WALK"
+view 0 x=0 y=0 w=480 h=320 cx=0 cy=1.2 ppu=60 grid=1
+
+actor Walker pos=0,0,0 viewport=0
+  component Walker speed=1.4 stride=0.7
+  component Hud title="TWO-BONE IK WALK" line="FOOT PLANTING + PELVIS"

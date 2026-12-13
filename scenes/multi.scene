@@ -1,0 +1,17 @@
+# Multi-actor scene: two viewports, parented actors, five component types
+world fixed_dt=0.0166666667 max_substeps=8
+render width=640 height=360 frames=90 steps=2 delay=3 title="MULTI ACTOR"
+view 0 x=0 y=0 w=320 h=360 cx=0 cy=2.8 ppu=34 grid=1
+view 1 x=320 y=0 w=320 h=360 cx=0 cy=0 ppu=30 grid=1
+
+actor Ball pos=-2,5,0 viewport=0
+  component Ball restitution=0.75
+  component Hud title="BALL" line="VIEW 0"
+actor Spinner pos=0,0,0 viewport=1
+  component Lissajous ax=2.2 ay=1.6 fx=0.35 fy=0.55
+  component Tail segments=10 seg_len=0.35
+actor Follower pos=0,0,0 viewport=1 parent=Spinner
+  component Lissajous center=0,0,0 ax=0.5 ay=0.5 fx=1.1 fy=0.9
+actor Birds pos=0,0,0 viewport=1
+  component Flock count=40 seed=3 bounds=4.5,5.5,0
+  component Hud title="MULTI ACTOR SCENE" line="BALL + TAIL + FLOCK"

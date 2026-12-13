@@ -1,0 +1,7 @@
+# Single bouncing ball with squash-and-stretch
+render width=480 height=320 frames=90 steps=2 delay=3 title="BOUNCING BALL"
+view 0 x=0 y=0 w=480 h=320 cx=0 cy=3 ppu=40 grid=1
+
+actor Ball pos=-3,5.2,0 viewport=0
+  component Ball restitution=0.82
+  component Hud title="BOUNCING BALL" line="GRAVITY -22" line="RESTITUTION 0.82"

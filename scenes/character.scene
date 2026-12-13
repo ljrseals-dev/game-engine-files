@@ -1,0 +1,8 @@
+# Character simulation scene — run, jump, land with scarf
+render width=640 height=360 frames=120 steps=2 delay=3 title="UNREALISTIC ENGINE // CHARACTER SIM"
+
+view 0 x=0 y=0 w=640 h=360 cx=0 cy=2.0 ppu=48 grid=1
+
+actor Hero pos=-3.5,0.45,0 viewport=0
+  component Character move_speed=6.5 jump_speed=9.2 radius=0.42 attach_tail=true tail_segments=8
+  component Hud title="CHARACTER  //  IDLE RUN JUMP LAND" line="SQUASH-STRETCH + VERLET SCARF"

@@ -1,0 +1,24 @@
+# Four-viewport demo: ball, tail, flock, walker.
+render width=800 height=480 frames=90 steps=2 delay=3 title="UNREALISTIC ENGINE // PROCEDURAL + HDR PIPELINE"
+
+view 0 x=0   y=30  w=400 h=225 cx=0 cy=2.8 ppu=34
+view 1 x=400 y=30  w=400 h=225 cx=0 cy=0   ppu=34
+view 2 x=0   y=255 w=400 h=225 cx=0 cy=0   ppu=34
+view 3 x=400 y=255 w=400 h=225 cx=0 cy=0.5 ppu=34
+
+actor Ball pos=-3,5.2,0 viewport=0
+  component Ball restitution=0.82
+  component Hud title="SQUASH & STRETCH BALL" line="GRAVITY: -22.0" line="RESTITUTION: 0.82"
+
+actor Tail viewport=1
+  component Lissajous ax=2.0 ay=1.4 fx=0.3 fy=0.6
+  component Tail segments=9 seg_len=0.42 iterations=10 damping=0.985
+  component Hud title="VERLET TAIL CHAIN" line="SEGMENTS: 9" line="ITERATIONS: 10" line="DAMPING: 0.985"
+
+actor Flock viewport=2
+  component Flock count=60 seed=1 bounds=5.0,2.9,0
+  component Hud title="FLOCKING BOID SWARM" line="AGENTS: 60" line="SEPARATION / ALIGNMENT / COHESION"
+
+actor Walker viewport=3
+  component Walker
+  component Hud title="FOOT IK + PELVIS SOLVER" line="TWO-BONE IK, POLE VECTOR"
