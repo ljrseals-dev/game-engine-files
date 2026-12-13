@@ -40,6 +40,10 @@ g++ -std=c++17 -Wall -Wextra -O2 -Iinclude examples/viewport.cpp -o viewport
 ./viewport
 ```
 
+## Audio (optional)
+
+MIDI music and SoundFont collision sounds: see [docs/AUDIO.md](docs/AUDIO.md).
+
 ## New in v0.3 — Character Simulation
 
 Full game-loop character with:
