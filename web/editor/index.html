@@ -19,6 +19,11 @@
       <div id="tracks" class="tracks"></div>
       <div class="scrubber-wrap"><label for="scrubber">PLAYHEAD</label><input id="scrubber" type="range" min="0" max="2" step=".016667" value="0"></div>
     </section>
+
+    <section class="graph-panel">
+      <div class="panel-heading"><span>GRAPH EDITOR / <b id="graph-track-label">Select a track</b></span><label class="graph-mode">INTERPOLATION <select id="graph-interpolation" disabled><option value="step">CONSTANT</option><option value="linear">LINEAR</option><option value="smooth">SMOOTH</option></select></label></div>
+      <svg id="graph-svg" viewBox="0 0 600 190" role="img" aria-label="Editable animation value curve"></svg>
+    </section>
     <section class="data-panel"><div class="panel-heading"><span>ANIMATION DATA / JSON</span><span>SCHEMA V1</span></div><textarea id="json-source" spellcheck="false" aria-label="Animation JSON definition"></textarea><div id="status" role="status" class="status"></div></section>
   </main>
   <script type="module" src="../animation/timeline.js"></script>
