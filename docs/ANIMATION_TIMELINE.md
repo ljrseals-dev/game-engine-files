@@ -22,7 +22,7 @@ The browser workbench now supports selecting and dragging keyframes, adding a ke
 
 ## Current limitations
 
-This milestone does not yet implement multi-selection in the browser UI, graph tangent handles, animation layer compositing, a docking framework, skeletal viewport rendering, or native JSON parsing. The native document API supports multi-key selection; browser multi-selection and curve editing remain follow-up work.
+This milestone does not yet implement multi-selection in the browser UI, graph tangent handles in the browser, animation layer compositing, a docking framework, skeletal viewport rendering, or native JSON parsing. The scalar graph panel edits component 0 on the same clip object used by timeline preview and JSON export; cubic-Bezier tangents remain native-only. The native document API supports multi-key selection; browser multi-selection and curve editing remain follow-up work.
 
 ## Verification
 

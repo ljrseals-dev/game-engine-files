@@ -2,7 +2,7 @@ name: Animation integration
 
 on:
   pull_request:
-    branches: [main, feat/animejs-animation-integration, feat/animejs-professional-animation-editor]
+    branches: [main, feat/animejs-animation-integration, feat/animejs-professional-animation-editor, feat/animejs-motion-intelligence, feat/animejs-production-milestones-04-08]
     paths:
       - "CMakeLists.txt"
       - "include/animation/**"
@@ -12,7 +12,7 @@ on:
       - "docs/ANIME_INTEGRATION.md"
       - ".github/workflows/animation-integration.yml"
   push:
-    branches: [feat/animejs-animation-integration, feat/animejs-motion-intelligence]
+    branches: [feat/animejs-animation-integration, feat/animejs-motion-intelligence, feat/animejs-production-milestones-04-08]
 
 jobs:
   native:
@@ -36,6 +36,9 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: npm install --no-audit --no-fund
+      - name: Check editor module syntax
+        working-directory: web
+        run: node --check animation/timeline.js
       - name: Run animation contract tests
         working-directory: web
         run: npm test
