@@ -88,7 +88,6 @@ inline bool ExtractFeatures(const Pose& pose,
     MotionFeatures next;
     next.direction = Normalize(pose.facing);
     next.speed = Length(pose.rootVelocity);
-    next.pose = {pose.rootPosition.x, pose.rootPosition.y, pose.rootPosition.z};
     next.velocity = {pose.rootVelocity.x, pose.rootVelocity.y, pose.rootVelocity.z};
     for (const auto& joint : joints) {
         const Vec3 relative = joint.position - pose.rootPosition;
@@ -123,7 +122,12 @@ inline double VectorDistance(const std::vector<double>& a, const std::vector<dou
 inline double Similarity(const MotionFeatures& a, const MotionFeatures& b,
                          const FeatureWeights& w = {}) {
     const double total = w.pose+w.velocity+w.trajectory+w.direction+w.speed;
-    if (!(total > 0.0) || !std::isfinite(total)) return std::numeric_limits<double>::infinity();
+    if (!(w.pose >= 0.0) || !(w.velocity >= 0.0) || !(w.trajectory >= 0.0) ||
+        !(w.direction >= 0.0) || !(w.speed >= 0.0) ||
+        !std::isfinite(w.pose) || !std::isfinite(w.velocity) || !std::isfinite(w.trajectory) ||
+        !std::isfinite(w.direction) || !std::isfinite(w.speed) ||
+        !(total > 0.0) || !std::isfinite(total))
+        return std::numeric_limits<double>::infinity();
     const double pose = VectorDistance(a.pose,b.pose);
     const double velocity = VectorDistance(a.velocity,b.velocity);
     const double trajectory = VectorDistance(a.trajectory,b.trajectory);
@@ -142,10 +146,20 @@ struct MotionSample {
     std::string action;
     MotionFeatures features;
 };
+inline bool ValidFeatures(const MotionFeatures& features) {
+    const auto finiteValues = [](const std::vector<double>& values) {
+        return std::all_of(values.begin(), values.end(), [](double value) { return std::isfinite(value); });
+    };
+    return finiteValues(features.pose) && finiteValues(features.velocity) &&
+           finiteValues(features.trajectory) && Finite(features.direction) &&
+           std::isfinite(features.speed) && features.speed >= 0.0;
+}
+
 class MotionDatabase {
 public:
     bool Add(MotionSample sample) {
-        if (sample.id.empty() || sample.action.empty() || Find(sample.id) != samples_.end())
+        if (sample.id.empty() || sample.action.empty() || !ValidFeatures(sample.features) ||
+            Find(sample.id) != samples_.end())
             return false;
         samples_.push_back(std::move(sample));
         return true;
