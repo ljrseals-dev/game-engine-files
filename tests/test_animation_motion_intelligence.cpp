@@ -16,6 +16,9 @@ int main() {
     CHECK(ExtractFeatures(MakePose(0,3), {{0.25,{0.75,0,0},{3,0,0}}}, run));
     CHECK(ExtractFeatures(MakePose(0,1.1), {{0.25,{0.275,0,0},{1.1,0,0}}}, query));
     CHECK(Similarity(query,walk) < Similarity(query,run));
+    MotionFeatures translated;
+    CHECK(ExtractFeatures(MakePose(20,1), {{0.25,{20.25,0,0},{1,0,0}}}, translated));
+    CHECK(std::fabs(Similarity(walk,translated)) < 1e-12);
     MotionDatabase db;
     CHECK(db.Add({"walk_01","walk",walk}));
     CHECK(db.Add({"run_01","run",run}));
