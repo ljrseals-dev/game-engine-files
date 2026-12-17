@@ -24,6 +24,13 @@ inline Vec3 Blend(const Vec3& a, const Vec3& b, float t) { return pa::Lerp(a, b,
 inline Quat Blend(const Quat& a, const Quat& b, float t) { return pa::Slerp(a, b, t); }
 
 namespace detail {
+inline bool FiniteValue(float v) { return std::isfinite(v); }
+inline bool FiniteValue(const Vec3& v) { return core::IsFinite(v); }
+inline bool FiniteValue(const Quat& q) { return std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w); }
+inline bool ValidInterpolation(Interp mode) {
+    switch (mode) { case Interp::Step: case Interp::Linear: case Interp::Smooth: case Interp::Cubic: return true; }
+    return false;
+}
 // Catmull-Rom style Hermite segment with finite-difference tangents (non-uniform spacing aware).
 inline float Hermite(float p0, float p1, float m0, float m1, float t) {
     float t2 = t * t, t3 = t2 * t;
@@ -47,6 +54,8 @@ public:
     // Keeps keys sorted. Rejects NaN/negative times and duplicate times.
     core::Status AddKey(float time, const T& value, Interp interp = Interp::Linear) {
         if (!std::isfinite(time) || time < 0) return core::Status(core::ErrorCode::InvalidArgument, "key time must be finite and >= 0");
+        if (!detail::FiniteValue(value)) return core::Status(core::ErrorCode::InvalidArgument, "keyframe value must be finite");
+        if (!detail::ValidInterpolation(interp)) return core::Status(core::ErrorCode::InvalidArgument, "invalid keyframe interpolation mode");
         auto it = std::lower_bound(keys_.begin(), keys_.end(), time, [](const Keyframe<T>& k, float t) { return k.time < t; });
         if (it != keys_.end() && it->time == time) return core::Status(core::ErrorCode::AlreadyExists, "duplicate key time");
         keys_.insert(it, Keyframe<T>{time, value, interp});
@@ -137,7 +146,7 @@ public:
         return std::max(d, 1e-3f);
     }
     core::Status Validate() const {
-        if (!std::isfinite(explicit_)) return core::Status(core::ErrorCode::InvalidArgument, "duration not finite");
+        if (!std::isfinite(explicit_) || explicit_ < 0.0f) return core::Status(core::ErrorCode::InvalidArgument, "duration must be finite and >= 0");
         float d = Duration();
         for (auto& e : events_) if (e.time > d) return core::Status(core::ErrorCode::OutOfRange, "event '" + e.name + "' lies beyond the clip duration");
         return core::Status::Ok();
@@ -173,7 +182,12 @@ public:
     void Resume() { if (clip_ && !finished_) playing_ = true; }
     void SetSpeed(float s) { if (std::isfinite(s)) speed_ = std::min(std::max(s, -100.0f), 100.0f); }
     void SeekTime(float t) { if (clip_ && std::isfinite(t)) { time_ = Clamp(t); finished_ = false; first_ = true; } }
-    void SeekNormalized(float n) { if (clip_ && std::isfinite(n)) SeekTime(n * clip_->Duration()); }
+    void SeekNormalized(float n) {
+        if (!clip_ || !std::isfinite(n)) return;
+        const double duration = static_cast<double>(clip_->Duration());
+        const double target = std::min(std::max(static_cast<double>(n) * duration, 0.0), duration);
+        SeekTime(static_cast<float>(target));
+    }
 
     float Time() const { return time_; }
     float Normalized() const { return clip_ ? time_ / clip_->Duration() : 0.0f; }
@@ -187,11 +201,12 @@ public:
     void Update(float dt, std::vector<AnimEvent>* fired = nullptr) {
         if (!playing_ || !clip_ || !std::isfinite(dt) || dt <= 0 || speed_ == 0) return;
         const float D = clip_->Duration();
-        const float delta = dt * speed_;
-        float a = time_, b = a + delta;
+        // Calculate in double so finite float dt/speed values cannot overflow before clip-boundary handling.
+        const double delta = static_cast<double>(dt) * static_cast<double>(speed_);
+        const double a = static_cast<double>(time_), b = a + delta;
         bool inclusiveStart = first_; first_ = false;
         size_t budget = 10000;  // hard cap on fired events per update
-        auto fire = [&](float lo, float hi, bool loIncl, bool hiIncl, bool forward) {
+        auto fire = [&](double lo, double hi, bool loIncl, bool hiIncl, bool forward) {
             const auto& ev = clip_->Events();
             if (forward) { for (size_t i = 0; i < ev.size(); ++i) if (In(ev[i].time, lo, hi, loIncl, hiIncl)) Emit(fired, ev[i], budget); }
             else { for (size_t i = ev.size(); i-- > 0;) if (In(ev[i].time, lo, hi, loIncl, hiIncl)) Emit(fired, ev[i], budget); }
@@ -201,26 +216,26 @@ public:
             else if (!clip_->loop) { fire(a, D, inclusiveStart, true, true); Finish(D); }
             else {
                 fire(a, D, inclusiveStart, true, true);
-                float rest = b - D; int loops = 0;
+                double rest = b - static_cast<double>(D); int loops = 0;
                 while (rest > D && loops < kMaxLoopsPerUpdate) { fire(0, D, true, true, true); rest -= D; ++loops; }
-                if (rest > D) rest = std::fmod(rest, D);
-                fire(0, rest, true, true, true); time_ = rest;
+                if (rest > D) rest = std::fmod(rest, static_cast<double>(D));
+                fire(0, rest, true, true, true); time_ = static_cast<float>(rest);
             }
         } else {
             if (b >= 0) { fire(b, a, true, inclusiveStart, false); time_ = b; if (b <= 0 && !clip_->loop) Finish(0); }
             else if (!clip_->loop) { fire(0, a, true, inclusiveStart, false); Finish(0); }
             else {
                 fire(0, a, true, inclusiveStart, false);
-                float rest = -b; int loops = 0;
+                double rest = -b; int loops = 0;
                 while (rest > D && loops < kMaxLoopsPerUpdate) { fire(0, D, true, true, false); rest -= D; ++loops; }
                 if (rest > D) rest = std::fmod(rest, D);
-                fire(D - rest, D, false, true, false); time_ = D - rest;
+                fire(static_cast<double>(D) - rest, D, false, true, false); time_ = static_cast<float>(static_cast<double>(D) - rest);
             }
         }
     }
 
 private:
-    static bool In(float t, float lo, float hi, bool loIncl, bool hiIncl) { return (t > lo || (loIncl && t == lo)) && (t < hi || (hiIncl && t == hi)); }
+    static bool In(double t, double lo, double hi, bool loIncl, bool hiIncl) { return (t > lo || (loIncl && t == lo)) && (t < hi || (hiIncl && t == hi)); }
     static void Emit(std::vector<AnimEvent>* out, const AnimEvent& e, size_t& budget) { if (out && budget > 0) { out->push_back(e); --budget; } }
     float Clamp(float t) const { return std::min(std::max(t, 0.0f), clip_->Duration()); }
     void Finish(float at) { time_ = at; finished_ = true; playing_ = false; }
