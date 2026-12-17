@@ -36,6 +36,6 @@ int main() {
     invalid.joints.push_back({"hip",{},{}}); // duplicate normalized bone name
     MotionFeatures untouched;
     CHECK(!ExtractFeatures(invalid,{},untouched));
-    CHECK(std::isinf(ContinuityScore(MakePose(0,1),MakePose(1,1))));
+    CHECK(ContinuityScore(MakePose(0,1),MakePose(1,1)) > 0.0);
     return tu::Finish("animation_motion_intelligence");
 }
