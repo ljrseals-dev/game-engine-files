@@ -2,7 +2,7 @@ name: Animation integration
 
 on:
   pull_request:
-    branches: [main, feat/animejs-animation-integration, feat/animejs-professional-animation-editor]
+    branches: [main]
     paths:
       - "CMakeLists.txt"
       - "include/animation/**"
@@ -12,7 +12,15 @@ on:
       - "docs/ANIME_INTEGRATION.md"
       - ".github/workflows/animation-integration.yml"
   push:
-    branches: [feat/animejs-animation-integration, feat/animejs-motion-intelligence]
+    branches: [feat/animejs-professional-animation-editor]
+    paths:
+      - "CMakeLists.txt"
+      - "include/animation/**"
+      - "tests/**"
+      - "web/**"
+      - "docs/ANIMATION_*.md"
+      - "docs/ANIME_INTEGRATION.md"
+      - ".github/workflows/animation-integration.yml"
 
 jobs:
   native:
