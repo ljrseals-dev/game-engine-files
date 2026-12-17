@@ -12,7 +12,7 @@ on:
       - "docs/ANIME_INTEGRATION.md"
       - ".github/workflows/animation-integration.yml"
   push:
-    branches: [feat/animejs-professional-animation-editor, feat/anime-animation-pipeline-completion]
+    branches: [feat/animejs-professional-animation-editor, feat/anime-animation-pipeline-completion, feat/anime-animation-production-runtime]
     paths:
       - "CMakeLists.txt"
       - "include/animation/**"
