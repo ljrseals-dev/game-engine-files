@@ -1,5 +1,6 @@
 #include "animation/bridge.hpp"
 #include "test_util.hpp"
+#include <limits>
 
 using namespace ue::anim::bridge;
 
@@ -21,5 +22,5 @@ int main() {
     c.tracks[0].keyframes[1].value.data[0] = 10.0;
     c.tracks[0].keyframes[0].interpolation = Interpolation::Step;
     CHECK(std::fabs(Sample(c.tracks[0], 0.75).data[0]) < 1e-9);
-    return 0;
+    return tu::Finish("animation_bridge");
 }
