@@ -177,3 +177,21 @@ These are incremental changes to the existing runtime, not a replacement player 
 - Exact-head GitHub Actions: pending pull request creation; no passing run is claimed here.
 
 The runtime hardening is an implementation increment, not completion of GAME-ENGINE-FILES-ANIME-09. Graph execution, browser lifecycle/build/lockfile, full interchange serialization, skeletal binding/retargeting, procedural safeguards, PR #7 package integration, and exact-head CI evidence remain outstanding or **NOT VERIFIED**.
+
+
+### 7.4 Graph curve foundation ported after ancestry review
+
+The PR #6 diff was inspected against the current main baseline. Only the isolated, reusable scalar curve/editor slice was ported; the diverged PR #6 branch history was not merged or cherry-picked wholesale.
+
+Added to this branch:
+- `include/animation/graph.hpp`: validated scalar curves with constant, linear, and cubic-Bezier interpolation; tangent validation; bounded Bezier sampling; automatic tangent generation; transactional edits and transforms.
+- `tests/test_animation_graph.cpp`: focused curve validation, sampling, tangent, and transform tests.
+- `docs/ANIMATION_GRAPH.md`: documents the native curve contract and the current browser/interchange limitation.
+- CMake registration for `ue_test_animation_graph`.
+- Browser graph panel in `web/editor/index.html`, graph rendering/editing and interpolation controls in `web/animation/timeline.js`, and corresponding editor styling.
+
+**Important scope boundary:** this is a scalar animation-curve editor foundation. It is not the requested executable animation graph with clip/state-machine/transition/blend/parameter/condition/event/output-pose nodes, connection validation, cycle detection, or runtime-player integration. Those remain **INSUFFICIENT EVIDENCE** / not implemented in this increment. The existing JSON interchange schema still has no Bezier tangent serialization, so native cubic-Bezier handles do not round-trip through the browser contract.
+
+- Graph native test execution: **NOT RUN**.
+- Browser syntax/contract tests for the newly ported graph panel: **NOT RUN**.
+- Browser preview lifecycle: **NOT VERIFIED**.
