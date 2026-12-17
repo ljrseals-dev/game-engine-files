@@ -1,6 +1,7 @@
 #include "animation/graph_runtime.hpp"
 #include "test_util.hpp"
 #include <memory>
+#include <limits>
 #include <vector>
 
 using namespace ue::anim;
