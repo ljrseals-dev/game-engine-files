@@ -1,18 +1,20 @@
-name: Animation integration
+name: Animation and installation validation
 
 on:
   pull_request:
-    branches: [main, feat/animejs-animation-integration]
+    branches: [main, feat/animejs-animation-integration, feat/unrealistic-engine-universal-installation]
     paths:
       - "CMakeLists.txt"
+      - "cmake/**"
       - "include/animation/**"
       - "tests/**"
       - "web/**"
       - "docs/ANIMATION_*.md"
       - "docs/ANIME_INTEGRATION.md"
+      - "docs/installation/**"
       - ".github/workflows/animation-integration.yml"
   push:
-    branches: [feat/animejs-animation-integration]
+    branches: [feat/animejs-animation-integration, feat/unrealistic-engine-universal-installation]
 
 jobs:
   native:
@@ -25,6 +27,21 @@ jobs:
         run: cmake --build build --parallel 2
       - name: Run CTest
         run: ctest --test-dir build --output-on-failure
+
+  install-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure installable development package
+        run: cmake -S . -B build-install -DCMAKE_BUILD_TYPE=Release -DUE_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build build-install --parallel 2
+      - name: Test installed CMake package consumer
+        run: ctest --test-dir build-install --output-on-failure -R install_package_consumer
+      - name: Install into staging prefix
+        run: cmake --install build-install --prefix "$PWD/dist/install"
+      - name: Build TGZ development package
+        run: cpack --config build-install/CPackConfig.cmake -G TGZ
 
   web-contract:
     runs-on: ubuntu-latest
