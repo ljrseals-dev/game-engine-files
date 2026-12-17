@@ -47,3 +47,6 @@ jobs:
       - name: Run animation contract tests
         working-directory: web
         run: npm test
+      - name: Build production animation workbench
+        working-directory: web
+        run: npm run build
