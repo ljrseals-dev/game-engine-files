@@ -1,0 +1,135 @@
+# Animation Pipeline Audit — GAME-ENGINE-FILES-ANIME-09
+
+**Audit date:** 2026-12-17  
+**Repository:** `ljrseals-dev/game-engine-files`  
+**Audited ref:** `main`  
+**Starting commit:** `e7ad071d4e2fa1a0bf537db7f01420b269b032b2`  
+**Audit branch:** `feat/anime-animation-pipeline-completion`  
+**Audit branch base:** `e7ad071d4e2fa1a0bf537db7f01420b269b032b2`
+
+## 1. Scope and evidence rules
+
+This is a source-backed baseline audit, not an implementation-completion claim. Findings below distinguish directly inspected source from PR descriptions and unverified capabilities. No local build, CTest, Node test, browser automation, package install, or sanitizer run was executed as part of this audit. Those results are **NOT RUN**.
+
+## 2. Git and pull-request baseline
+
+- Repository default branch: `main`; repository is public and writable by the connected account.
+- Exact `main` starting commit: `e7ad071d4e2fa1a0bf537db7f01420b269b032b2` (commit message: `feat(animation): professional timeline editing foundation (#4)`).
+- PR #3 is merged into `main`. Its PR description reports the initial typed C++17 interchange model, browser JSON contract/sampler, Anime.js 3.2.2 adapter, workbench, and native/Node test sources. Its own verification section says the tests were **NOT RUN** at merge time.
+- PR #4 is merged into `main`. Its PR description reports the native timeline document and editing operations. Its validation section says local configure/build/CTest and browser tests were **NOT RUN**, and no successful exact-head CI run had been verified at that point.
+- PR #5 is reported merged. Its PR description identifies a motion-intelligence foundation (feature extraction, similarity, deterministic nearest-neighbour search and transition prediction); it explicitly limits scope and states native tests/CTest were **NOT RUN**. Verify exact ancestry and runtime behavior before relying on it for acceptance.
+- PR #6 is reported merged, but its recorded base was `feat/animejs-motion-intelligence`, not `main`. Do not assume its native graph-curve and browser graph-panel changes are present on `main`; reconcile ancestry before integrating them.
+- PR #7 (`GAME-ENGINE-INSTALL-01`) is open and draft on `feat/unrealistic-engine-universal-installation`, head `2ce9e59ff0c864b5788e3448ac62684c33bef819`, with recorded base SHA `38be78444a8ae5e838c7abbe13e930cdd9c92cac`. Its description says it adds relocatable CMake install/export, package config, TGZ foundation, external consumer test and CI changes. Local installation tests and packaging are **NOT RUN**; exact-head CI was not returned when its description was updated. Preserve its draft status and do not cherry-pick or duplicate its scope without a verified integration plan.
+- Branch `feat/anime-animation-pipeline-completion` was created directly from the exact `main` starting commit above. No force-push or merge was performed.
+
+## 3. Direct source findings
+
+### 3.1 Native runtime — partial implementation exists
+
+**Evidence:** `include/animation/animation.hpp`
+
+The inspected header contains typed `Track<T>` keyframes, Step/Linear/Smooth/Cubic interpolation, `AnimationClip`, float/Vec3/Quat channels, clip events, sample blending, and `AnimationPlayer` controls for play, stop, pause, resume, speed, time/normalized seeking, looping, reverse playback, and event crossing.
+
+Gaps / risks requiring tests:
+- `Track<T>::AddKey` validates key time but does not validate value finiteness or the interpolation enum.
+- `AnimationClip::SetDuration` accepts arbitrary values; `Validate` rejects non-finite duration but does not reject a finite negative explicit duration. `Duration()` silently falls back to the minimum duration for non-positive explicit values.
+- `AnimationPlayer::Update` computes `dt * speed` and `a + delta` in float without checking overflow after multiplication/addition.
+- Loop boundary semantics, very large deltas, reverse playback, duplicate event times, and event-budget truncation need focused boundary tests.
+- Runtime clip ownership is a shared pointer to const clip, but no explicit asset-loading/serialization contract is provided by this header.
+
+**Status:** Core playback exists; production robustness and all requested edge cases are **NOT VERIFIED**.
+
+### 3.2 Shared interchange and browser bridge — partial, separate layers
+
+**Evidence:** PR #3 description; `web/package.json`; `include/animation/timeline.hpp`.
+
+The web package pins Anime.js `3.2.2` and Vite `6.0.7`, with `test` and `serve` scripts. No package lockfile was found at `web/package-lock.json`. No production build script is declared in the inspected package manifest.
+
+PR #3 describes a versioned browser JSON contract validator/sampler and an Anime.js adapter. The inspected native timeline document depends on `animation/bridge.hpp` and operates on the shared interchange clip. Full bridge/browser source and current browser test file paths were not resolved in this pass.
+
+**Status:** Browser/native lifecycle synchronization, cancellation/cleanup, browser compatibility, and reproducible dependency installation are **NOT VERIFIED**. Anime.js is browser-side only per README and PR #3; do not add it as a native dependency.
+
+### 3.3 Professional timeline — native editing foundation exists
+
+**Evidence:** `include/animation/timeline.hpp`; `docs/ANIMATION_TIMELINE.md`.
+
+The native `ue::anim::timeline::Document` wraps the shared bridge clip and exposes selection, insert/delete/move, copy/paste, per-track lock/visibility/group metadata, interpolation editing, undo/redo and validation. Documentation explicitly says track metadata is editor state and not serialized into the interchange clip.
+
+The documentation states browser-side single-key editing, scrubbing, frame snapping and JSON export exist, but browser multi-selection and curve editing remain follow-up work.
+
+**Status:** Native editing foundation is present. Browser parity, full multi-track/clip authoring, robust timeline serialization, and end-to-end editor behavior are **NOT VERIFIED**.
+
+### 3.4 Graph editor — not established on main
+
+PR #6 describes a native scalar curve model and browser graph panel, but its recorded base is the feature branch `feat/animejs-motion-intelligence`. Its changes must not be assumed to exist on `main`.
+
+**Status:** Runtime graph nodes, transitions, blend nodes, connection validation, state-machine graph evaluation and graph serialization are **INSUFFICIENT EVIDENCE** on the audited mainline.
+
+### 3.5 Skeletal animation — interfaces and pose operations exist
+
+**Evidence:** `include/animation/skeletal_model.hpp`.
+
+The inspected header provides a parent-before-child skeleton hierarchy, local bone transforms, bind pose, pose blending with optional masks, forward kinematics and two-bone IK integration.
+
+Gaps / risks:
+- `Skeleton::AddBone` does not visibly validate finite bind transforms or normalized/valid rotations.
+- Pose blend mask values are clamped but non-finite mask values are not explicitly rejected.
+- No retargeting implementation or skeleton mapping contract was established by the inspected file.
+- No evidence here demonstrates animation-clip-to-skeleton channel binding, production skinning, or browser viewport integration.
+
+**Status:** Skeleton/pose/IK foundations exist. Retargeting, production skeletal playback and viewport integration are **NOT VERIFIED**.
+
+### 3.6 Procedural motion — basic layers exist
+
+**Evidence:** `include/animation/procedural.hpp`.
+
+The inspected header provides procedural layers for breathing, sway and spring follow-through, a weighted stack, and pose application.
+
+Gaps / risks:
+- Layer `Update` implementations do not consistently reject invalid/negative `dt` before updating accumulated time.
+- Physics-aware coupling and deterministic replay across variable frame rates are **NOT VERIFIED**.
+- The motion database described by PR #5 is a deterministic nearest-neighbour foundation, not a generative motion synthesis system.
+- No optional AI provider abstraction was established by the inspected source.
+
+**Status:** Basic procedural motion exists. Physics-aware motion, reusable production profiles, provider-based AI generation and deterministic cross-platform replay are **NOT VERIFIED**.
+
+### 3.7 Serialization, import/export and packaging
+
+**Evidence:** `include/animation/timeline.hpp`, `docs/ANIMATION_TIMELINE.md`, `CMakeLists.txt`, `web/package.json`, PR #7 description.
+
+The native timeline document is backed by a typed interchange clip, and the docs describe browser JSON export. The inspected `CMakeLists.txt` defines the `ue` C++17 INTERFACE target and registers animation bridge, timeline and motion-intelligence tests under `UE_BUILD_TESTS`.
+
+The inspected mainline CMake file does not contain install/export/package configuration. PR #7 is the separate draft installation foundation; its claims must be validated on its own head and reconciled with this branch before integration.
+
+**Status:** Versioned interchange exists per PR #3 description; native JSON parsing, robust import/export round trips, asset validation, reproducible production export, and package consumer compatibility are **NOT VERIFIED** on main.
+
+## 4. Baseline validation
+
+| Check | Result |
+|---|---|
+| Main commit workflow runs (push event) | No runs returned |
+| Main commit workflow runs (pull_request event) | No runs returned |
+| Combined commit statuses | No statuses returned |
+| Local CMake configure/build | NOT RUN |
+| Native CTest suite | NOT RUN |
+| Node/browser contract tests | NOT RUN |
+| Browser compatibility / automation | NOT RUN |
+| Install/export consumer test | NOT RUN |
+| Sanitizers | NOT RUN |
+
+No green CI result is claimed. Absence of returned workflow runs/statuses is not proof that the code passes.
+
+## 5. Priority integration plan
+
+1. Resolve exact mainline ancestry of PR #5 and #6; retain only changes demonstrably present on main or explicitly port the missing PR #6 graph work without copying duplicated code.
+2. Add regression tests for native runtime input validation, overflow, loop/reverse event boundaries and deterministic evaluation.
+3. Establish browser source/test paths and verify the actual Anime.js adapter lifecycle, cancellation and cleanup; add a lockfile and reproducible build only if compatible with repository policy.
+4. Define one graph execution contract that composes with the existing runtime and interchange format; avoid a second competing state-machine model.
+5. Define skeleton binding/retargeting contracts and test pose hierarchy invariants before claiming production skeletal animation.
+6. Add versioned import/export round-trip tests and explicit error reporting; do not invent a native JSON parser dependency without documenting the decision.
+7. Reconcile the animation feature branch with PR #7's CMake package/export work through a reviewed integration path; preserve PR #7 as draft and avoid overlapping edits.
+8. Expand CI with real implementation tests, browser tests and package-consumer tests. Keep required checks intact.
+
+## 6. Acceptance gate
+
+The milestone remains incomplete until the exact PR head has successful native build/CTest, browser contract/compatibility tests, serialization round trips, package consumer installation tests, and CI evidence. Any capability without implementation-backed tests must remain **NOT VERIFIED** or **INSUFFICIENT EVIDENCE**. Do not merge while required checks are failed, missing, or pending.
