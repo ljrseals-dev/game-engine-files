@@ -1,5 +1,6 @@
 #include "animation/timeline.hpp"
 #include "test_util.hpp"
+#include <limits>
 
 using namespace ue::anim;
 using namespace ue::anim::bridge;
@@ -48,7 +49,7 @@ int main() {
     CHECK(!doc.MoveSelection(std::numeric_limits<double>::infinity()));
     CHECK(!doc.Select({KeyRef{9,0}}));
     CHECK_NEAR(doc.Snap(0.501), 0.5, 1e-9);
-    CHECK(doc.DeleteSelection() == false); // selection is still populated but includes a locked track
+    CHECK(!doc.DeleteSelection());
     CHECK(doc.Undo());
     CHECK(doc.Validate());
     return tu::Finish("animation_timeline");
