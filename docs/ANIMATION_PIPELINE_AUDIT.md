@@ -201,5 +201,15 @@ Added to this branch:
 
 Added `npm run build` (`vite build`) and `web/vite.config.js` with both the root redirect and editor entry point as build inputs. The animation-integration workflow now runs the production build after the web contract tests.
 
-- Production build result on current final PR head: **PENDING / NOT VERIFIED** until a workflow run for that exact head completes.
+- Production build result on current final PR head: **NOT RUN / NOT VERIFIED**. The successful earlier web-contract job predates addition of this build step.
 - A committed npm dependency lockfile is still absent. Package versions in `web/package.json` are pinned, but transitive dependency reproducibility is **NOT VERIFIED** without a lockfile.
+
+
+### 7.6 Final PR-head evidence snapshot
+
+- PR: [#8](https://github.com/ljrseals-dev/game-engine-files/pull/8), open, draft, not merged.
+- Current branch head at this snapshot: `65943dfd347d99293640d1b3fbbd82939dd7e0c1`.
+- Base remains `e7ad071d4e2fa1a0bf537db7f01420b269b032b2`; branch compare: 16 commits ahead, 0 behind.
+- Workflow run `50037181863` was associated with the earlier head `312132836f986214115cc8def4109ae45ff1b211`: native build passed; CTest reported **100% tests passed out of 49**; web-contract passed.
+- No workflow run or combined status was returned for final head `65943dfd347d99293640d1b3fbbd82939dd7e0c1` at the time of this snapshot. Exact-final-head CI is therefore **NOT VERIFIED**.
+- The final-head production build step, package consumer tests, and sanitizer checks remain **NOT RUN**.
