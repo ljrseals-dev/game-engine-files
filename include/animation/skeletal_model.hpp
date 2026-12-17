@@ -15,6 +15,15 @@ struct BoneTransform {
 
 struct Bone { std::string name; int parent = -1; BoneTransform bind; };
 
+inline bool ValidTransform(const BoneTransform& t) {
+    const float qn = t.rotation.x*t.rotation.x + t.rotation.y*t.rotation.y +
+                     t.rotation.z*t.rotation.z + t.rotation.w*t.rotation.w;
+    return core::IsFinite(t.position) && core::IsFinite(t.scale) &&
+           std::isfinite(t.rotation.x) && std::isfinite(t.rotation.y) &&
+           std::isfinite(t.rotation.z) && std::isfinite(t.rotation.w) &&
+           std::isfinite(qn) && qn > 1e-12f;
+}
+
 class Skeleton {
 public:
     // Parents must be added before children (so index order is a valid evaluation order). Names are unique.
