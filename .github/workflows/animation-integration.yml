@@ -36,6 +36,9 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: npm install --no-audit --no-fund
+      - name: Check editor module syntax
+        working-directory: web
+        run: node --check animation/timeline.js
       - name: Run animation contract tests
         working-directory: web
         run: npm test
