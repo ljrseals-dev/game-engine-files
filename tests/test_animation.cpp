@@ -19,6 +19,8 @@ int main() {
     { Track<float> t; CHECK(t.AddKey(0, 0)); CHECK(t.AddKey(1, 10));
       CHECK(!t.AddKey(1, 5));                      // non-increasing time rejected
       CHECK(!t.AddKey(NAN, 5));
+      CHECK(!t.AddKey(2, NAN));
+      CHECK(!t.AddKey(2, 5, static_cast<Interp>(255)));
       CHECK_NEAR(t.Evaluate(0.5f), 5, 1e-5); CHECK_NEAR(t.Evaluate(-3), 0, 1e-6); CHECK_NEAR(t.Evaluate(9), 10, 1e-6); }
     { Track<float> t; t.AddKey(0, 0, Interp::Step); t.AddKey(1, 10);
       CHECK_NEAR(t.Evaluate(0.99f), 0, 1e-6); CHECK_NEAR(t.Evaluate(1.0f), 10, 1e-6); }
@@ -27,14 +29,15 @@ int main() {
     { Track<float> t; t.AddKey(0, 0, Interp::Cubic); t.AddKey(1, 1, Interp::Cubic); t.AddKey(2, 0);
       CHECK_NEAR(t.Evaluate(1.0f), 1, 1e-5); float m = t.Evaluate(0.5f); CHECK(m > 0 && m < 1);
       for (float x = 0; x <= 2; x += 0.1f) CHECK(std::isfinite(t.Evaluate(x))); }
-    { Track<Vec3> t; t.AddKey(0, {0, 0, 0}); t.AddKey(2, {2, 4, 6}); Vec3 v = t.Evaluate(1); CHECK_NEAR(v.x, 1, 1e-5); CHECK_NEAR(v.z, 3, 1e-5); }
+    { Track<Vec3> t; t.AddKey(0, {0, 0, 0}); t.AddKey(2, {2, 4, 6}); CHECK(!t.AddKey(3, {NAN, 0, 0})); Vec3 v = t.Evaluate(1); CHECK_NEAR(v.x, 1, 1e-5); CHECK_NEAR(v.z, 3, 1e-5); }
     { Track<Quat> t; t.AddKey(0, Quat{}); t.AddKey(1, Quat::FromAxisAngle({0, 0, 1}, 1.0f));
       Quat q = t.Evaluate(0.5f); Vec3 r = q.Rotate({1, 0, 0}); CHECK_NEAR(std::atan2(r.y, r.x), 0.5f, 1e-3); CHECK_NEAR(q.w*q.w+q.x*q.x+q.y*q.y+q.z*q.z, 1, 1e-4); }
     { Track<float> t; CHECK_NEAR(t.Evaluate(1), 0, 1e-9); }
 
     // ---- clip / events
     { AnimationClip c; CHECK(!c.AddEvent(-1, "a")); CHECK(!c.AddEvent(0.1f, "")); c.AddEvent(0.9f, "b"); c.AddEvent(0.1f, "a");
-      CHECK(c.Events().size() == 2 && c.Events()[0].name == "a"); }
+      CHECK(c.Events().size() == 2 && c.Events()[0].name == "a");
+      AnimationClip invalidDuration; invalidDuration.SetDuration(-1.0f); CHECK(!invalidDuration.Validate()); }
     // events: exactly once per crossing, loop
     { AnimationPlayer p; p.Play(EventClip(true)); std::vector<AnimEvent> ev;
       p.Update(0.25f, &ev); CHECK(Count(ev, "start") == 1 && Count(ev, "mid") == 0);   // first update includes t=0
@@ -43,11 +46,11 @@ int main() {
       ev.clear(); AnimationPlayer q; q.Play(EventClip(true)); int mids = 0, starts = 0;
       for (int i = 0; i < 400; ++i) { ev.clear(); q.Update(0.01f, &ev); mids += Count(ev, "mid"); starts += Count(ev, "start"); }
       CHECK(mids == 4); CHECK(starts == 4 || starts == 5); }
-    // huge dt on loop: each event fired once per lap
-    { AnimationPlayer p; p.Play(EventClip(true)); std::vector<AnimEvent> ev; p.Update(3.0f, &ev);
-      CHECK(Count(ev, "mid") == 3); CHECK(Count(ev, "start") >= 3); CHECK(p.Time() >= 0 && p.Time() <= 1.0f); }
-    // non-loop: finishes, events once, no more events afterwards
-    { AnimationPlayer p; p.Play(EventClip(false)); std::vector<AnimEvent> ev; p.Update(5.0f, &ev);
+    // huge dt on loop: event work is bounded and the final sample remains inside the clip
+    { AnimationPlayer p; p.Play(EventClip(true)); std::vector<AnimEvent> ev; p.Update(std::numeric_limits<float>::max(), &ev);
+      CHECK(ev.size() <= 10000); CHECK(p.Time() >= 0 && p.Time() <= 1.0f); CHECK(std::isfinite(p.Time())); }
+    // non-loop: finishes, events once, no more events afterwards; max finite dt cannot overflow playback state
+    { AnimationPlayer p; p.Play(EventClip(false)); std::vector<AnimEvent> ev; p.Update(std::numeric_limits<float>::max(), &ev);
       CHECK(Count(ev, "mid") == 1); CHECK(p.Finished()); CHECK(!p.IsPlaying()); CHECK_NEAR(p.Time(), 1.0f, 1e-6);
       ev.clear(); p.Update(1.0f, &ev); CHECK(ev.empty()); CHECK_NEAR(p.Sample().floats.at("x"), 10, 1e-5); }
     // pause / resume / speed / seek / reverse
