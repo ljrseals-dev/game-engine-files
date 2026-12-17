@@ -38,8 +38,8 @@ int main() {
     CHECK(doc.Select({KeyRef{0,1}, KeyRef{1,0}}));
     CHECK(doc.SetInterpolation(Interpolation::Step));
     CHECK(doc.Clip().tracks[0].keyframes[1].interpolation == Interpolation::Step);
-    CHECK(doc.MoveSelection(1.0));
-    CHECK_NEAR(doc.Clip().tracks[0].keyframes[2].time, 1.5, 1e-9);
+    CHECK(doc.MoveSelection(0.25));
+    CHECK_NEAR(doc.Clip().tracks[0].keyframes[1].time, 0.75, 1e-9);
     CHECK(doc.Selection().size() == 2);
     CHECK(doc.SetTrackLocked(0, true));
     CHECK(!doc.InsertKey(0, MakeKey(0.25, 2, Interpolation::Linear)));
