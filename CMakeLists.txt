@@ -94,6 +94,14 @@ if(UE_BUILD_TESTS)
   set(UE_OUT "${CMAKE_BINARY_DIR}/outputs")
   file(MAKE_DIRECTORY "${UE_OUT}")
 
+  add_test(NAME install_package_consumer
+    COMMAND ${CMAKE_COMMAND}
+      -DUE_BUILD_DIR=${CMAKE_BINARY_DIR}
+      -DUE_TEST_ROOT=${CMAKE_BINARY_DIR}/install-consumer-test
+      -DUE_CMAKE_COMMAND=${CMAKE_COMMAND}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/consumer_test.cmake
+  )
+
   # ---- unit / integration tests (each is one executable; exit code != 0 on any failed check)
   set(UE_TESTS test_main test_edge test_engine test_core test_runtime test_input test_world test_graphics
                test_pipeline test_physics test_animation test_animation_bridge test_scene test_resources test_editor)
