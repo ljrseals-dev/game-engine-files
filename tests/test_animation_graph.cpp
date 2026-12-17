@@ -39,5 +39,7 @@ int main() {
 
     Curve unordered({{1.0, 0.0}, {0.0, 1.0}});
     CHECK(!unordered.Validate());
+    Curve negativeTime({{-0.1, 0.0}});
+    CHECK(!negativeTime.Validate());
     return tu::Finish("animation_graph");
 }
