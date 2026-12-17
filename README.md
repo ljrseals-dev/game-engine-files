@@ -115,6 +115,12 @@ c.walker_ik_smoothing = 0.2f;
 
 See `scenes/viewport.scene`. Statements are `world`, `render`, `view`, `actor`, `component`. Unknown keys or types fail loudly.
 
+## Related animation reference
+
+- [anime.js](https://github.com/juliangarnier/anime) — JavaScript animation library useful as a reference for web-based editor interfaces, UI transitions, and browser-side motion.
+
+**Integration status:** reference link only. anime.js is a JavaScript library and is not a C++17 engine dependency or part of the Unrealistic Engine runtime.
+
 ## License
 
 MIT (same as the upstream procedural-anim toolkit).
