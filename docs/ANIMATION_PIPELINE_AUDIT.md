@@ -174,7 +174,7 @@ These are incremental changes to the existing runtime, not a replacement player 
 - Browser tests/build: **NOT RUN**.
 - Install/package consumer tests: **NOT RUN**.
 - Sanitizers: **NOT RUN**.
-- Exact-head GitHub Actions: pending pull request creation; no passing run is claimed here.
+- Exact-head GitHub Actions run `50037181863`: browser contract job **PASS**; native job was still building when last inspected; CTest was pending. No full workflow pass is claimed.
 
 The runtime hardening is an implementation increment, not completion of GAME-ENGINE-FILES-ANIME-09. Graph execution, browser lifecycle/build/lockfile, full interchange serialization, skeletal binding/retargeting, procedural safeguards, PR #7 package integration, and exact-head CI evidence remain outstanding or **NOT VERIFIED**.
 
@@ -195,3 +195,11 @@ Added to this branch:
 - Graph native test execution: **NOT RUN**.
 - Browser syntax/contract tests for the newly ported graph panel: **NOT RUN**.
 - Browser preview lifecycle: **NOT VERIFIED**.
+
+
+### 7.5 Browser production build command
+
+Added `npm run build` (`vite build`) and `web/vite.config.js` with both the root redirect and editor entry point as build inputs. The animation-integration workflow now runs the production build after the web contract tests.
+
+- Production build result on current final PR head: **PENDING / NOT VERIFIED** until a workflow run for that exact head completes.
+- A committed npm dependency lockfile is still absent. Package versions in `web/package.json` are pinned, but transitive dependency reproducibility is **NOT VERIFIED** without a lockfile.
