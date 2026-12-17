@@ -1,3 +1,4 @@
+#include <limits>
 #include "animation/character.hpp"
 #include "animation/procedural.hpp"
 #include "test_util.hpp"
