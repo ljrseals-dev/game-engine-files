@@ -9,7 +9,7 @@
 - Automatic tangent generation.
 - Transactional key/interpolation edits and curve time/value scaling and translation.
 
-This is a native curve-data foundation, not a claim that the browser graph editor or timeline is fully integrated. The existing interchange schema currently stores only step/linear/smooth interpolation and does not serialize Bezier tangent handles. A versioned schema extension and browser graph UI are still required before curves can round-trip through the complete workbench.
+The browser workbench now includes a scalar value-curve panel. Selecting a timeline key exposes its interpolation mode; dragging a graph key edits component 0 on the same in-memory clip used by timeline playback and JSON export. The browser graph currently exposes the interchange contract's constant/linear/smooth modes; cubic-Bezier tangent editing remains native-only until the interchange schema is versioned to serialize handles. The existing interchange schema currently stores only step/linear/smooth interpolation and does not serialize Bezier tangent handles. A versioned schema extension and browser graph UI are still required before curves can round-trip through the complete workbench.
 
 ## Validation
 
