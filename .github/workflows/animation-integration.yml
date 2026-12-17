@@ -1,0 +1,41 @@
+name: Animation integration
+
+on:
+  pull_request:
+    branches: [main, feat/animejs-animation-integration]
+    paths:
+      - "CMakeLists.txt"
+      - "include/animation/**"
+      - "tests/**"
+      - "web/**"
+      - "docs/ANIMATION_*.md"
+      - "docs/ANIME_INTEGRATION.md"
+      - ".github/workflows/animation-integration.yml"
+  push:
+    branches: [feat/animejs-animation-integration]
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C++17 tests
+        run: cmake -S . -B build -DUE_WERROR=ON
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+
+  web-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Run animation contract tests
+        working-directory: web
+        run: npm test

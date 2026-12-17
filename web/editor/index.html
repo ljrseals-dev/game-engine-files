@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unrealistic Engine · Motion Workbench</title>
+  <link rel="stylesheet" href="../styles/animation-editor.css">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="brand-mark">UE</span><div><strong>UNREALISTIC ENGINE</strong><small>MOTION WORKBENCH / ANIMATION SYSTEMS</small></div></div><div class="top-actions"><span class="runtime-tag">WEB RUNTIME · LOCAL</span><button id="validate" class="quiet">VALIDATE CLIP</button><button id="export" class="primary">EXPORT JSON ↗</button></div></header>
+  <main class="workspace">
+    <section class="viewport-panel">
+      <div class="panel-heading"><span>SCENE / 01</span><span>ORTHOGRAPHIC · PREVIEW</span></div>
+      <div class="stage"><div class="stage-grid"></div><div id="preview-cube" class="preview-object"><i></i><b></b><em></em></div><div class="axis axis-x">X</div><div class="axis axis-y">Y</div><div class="object-label">PREVIEW_CUBE <span>●</span></div></div>
+      <div class="transport"><button id="play" aria-label="Play">▶</button><button id="pause" aria-label="Pause">Ⅱ</button><button id="stop" aria-label="Stop">■</button><span id="time-readout">0.000 s</span><span class="spacer"></span><span id="duration">2.00 s</span></div>
+    </section>
+    <section class="timeline-panel">
+      <div class="panel-heading"><span>TIMELINE / <b id="clip-name">Motion Study</b></span><div class="zoom-controls"><button id="zoom-out">−</button><button id="zoom-in">+</button></div></div>
+      <div class="ruler"><span>00:00</span><span>00:30</span><span>01:00</span><span>01:30</span><span>02:00</span></div>
+      <div id="tracks" class="tracks"></div>
+      <div class="scrubber-wrap"><label for="scrubber">PLAYHEAD</label><input id="scrubber" type="range" min="0" max="2" step=".016667" value="0"></div>
+    </section>
+    <section class="data-panel"><div class="panel-heading"><span>ANIMATION DATA / JSON</span><span>SCHEMA V1</span></div><textarea id="json-source" spellcheck="false" aria-label="Animation JSON definition"></textarea><div id="status" role="status" class="status"></div></section>
+  </main>
+  <script type="module" src="../animation/timeline.js"></script>
+</body></html>
