@@ -133,3 +133,47 @@ No green CI result is claimed. Absence of returned workflow runs/statuses is not
 ## 6. Acceptance gate
 
 The milestone remains incomplete until the exact PR head has successful native build/CTest, browser contract/compatibility tests, serialization round trips, package consumer installation tests, and CI evidence. Any capability without implementation-backed tests must remain **NOT VERIFIED** or **INSUFFICIENT EVIDENCE**. Do not merge while required checks are failed, missing, or pending.
+
+
+## 7. GAME-ENGINE-FILES-ANIME-09 implementation update
+
+**Update date:** 2026-12-17  
+**Implementation branch:** `feat/anime-animation-pipeline-completion`  
+**Base:** `e7ad071d4e2fa1a0bf537db7f01420b269b032b2`
+
+### 7.1 Verified ancestry correction
+
+A fresh GitHub compare establishes the following:
+
+- PR #5's recorded head `91ced1c0d2ce5737a6e59790932e816f57ae1d08` is behind the current main baseline; it contributes no commits ahead of main in that comparison.
+- PR #6's recorded head `f4bd28ee8b4dfc3cb2c8794ed39c1646d0972418` is **diverged** from main (16 commits ahead, 14 behind; merge base `5412dde24df4291bfad27f2655eb2972f0b1859b`). Its diff contains `include/animation/graph.hpp`, `tests/test_animation_graph.cpp`, graph documentation, and browser graph-panel changes. Those files are not present on the current main baseline. PR #6's closed/merged label therefore does not establish that its graph implementation landed on main.
+- PR #7 head `2ce9e59ff0c864b5788e3448ac62684c33bef819` is **diverged** from main (8 commits ahead, 34 behind; merge base `38be78444a8ae5e838c7abbe13e930cdd9c92cac`). Its install/export work remains on the open draft PR branch. Do not merge its CMake changes by copying the PR description or by blindly merging the branch; reconcile the ancestry first.
+- The animation implementation branch started from main at `e7ad071d4e2fa1a0bf537db7f01420b269b032b2`; the audit document was its initial single-commit delta. The implementation commits below preserve that base and do not modify main.
+
+### 7.2 Native runtime hardening committed
+
+The current implementation branch adds:
+
+- Finite-value validation for float, Vec3, and quaternion keyframes.
+- Explicit validation of interpolation enum values.
+- Rejection of negative explicit clip durations.
+- Double-precision intermediate arithmetic for finite float delta-time and playback-speed multiplication, loop remainder calculation, and normalized seeking.
+- Regression coverage for NaN keyframe values, invalid interpolation values, negative durations, and maximum finite float delta-time in looping and non-looping playback.
+
+Files changed:
+- `include/animation/animation.hpp`
+- `tests/test_animation.cpp`
+
+These are incremental changes to the existing runtime, not a replacement player or interchange model.
+
+### 7.3 Validation state for this update
+
+- Local repository clone/build attempt: **BLOCKED**; `git clone https://github.com/ljrseals-dev/game-engine-files.git` failed because this execution environment could not resolve `github.com`.
+- Native CMake configure/build: **NOT RUN**.
+- Native CTest: **NOT RUN**.
+- Browser tests/build: **NOT RUN**.
+- Install/package consumer tests: **NOT RUN**.
+- Sanitizers: **NOT RUN**.
+- Exact-head GitHub Actions: pending pull request creation; no passing run is claimed here.
+
+The runtime hardening is an implementation increment, not completion of GAME-ENGINE-FILES-ANIME-09. Graph execution, browser lifecycle/build/lockfile, full interchange serialization, skeletal binding/retargeting, procedural safeguards, PR #7 package integration, and exact-head CI evidence remain outstanding or **NOT VERIFIED**.
