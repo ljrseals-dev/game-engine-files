@@ -35,7 +35,7 @@ public:
             return {core::ErrorCode::InvalidArgument, "curve requires at least one key"};
         for (std::size_t i = 0; i < keys_.size(); ++i) {
             const auto& key = keys_[i];
-            if (!std::isfinite(key.time) || !std::isfinite(key.value) ||
+            if (!std::isfinite(key.time) || key.time < 0.0 || !std::isfinite(key.value) ||
                 !std::isfinite(key.incoming.time) || !std::isfinite(key.incoming.value) ||
                 !std::isfinite(key.outgoing.time) || !std::isfinite(key.outgoing.value))
                 return {core::ErrorCode::InvalidArgument, "curve keys and tangents must be finite"};
