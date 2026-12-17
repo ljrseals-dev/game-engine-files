@@ -3,7 +3,7 @@ import { createAnimeRuntime } from "./anime-runtime.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { clip: null, playback: null, zoom: 1, selectedTrack: 0, selectedKey: null,
-  clipboard: null, undo: [], redo: [], drag: null };
+  clipboard: null, undo: [], redo: [], drag: null, graphDrag: null };
 
 function seedClip() {
   return { schemaVersion: 1, id: "editor-demo", name: "Motion Study", duration: 2, frameRate: 60, loop: true,
@@ -81,6 +81,7 @@ function draw() {
   });
   $("scrubber").max = String(clip.duration);
   $("scrubber").step = String(1 / clip.frameRate);
+  renderGraph();
 }
 function seek() {
   state.playback?.seek(currentTime());
@@ -142,6 +143,45 @@ function download() {
   const url = URL.createObjectURL(blob); const a = document.createElement("a");
   a.href = url; a.download = `${state.clip.id}.animation.json`; a.click(); URL.revokeObjectURL(url);
 }
+
+function renderGraph() {
+  const svg = $("graph-svg");
+  const track = state.clip?.tracks[state.selectedTrack];
+  svg.replaceChildren();
+  if (!track || !track.keyframes.length) return;
+  const left = 24, right = 584, top = 14, bottom = 170;
+  const values = track.keyframes.map(key => key.value[0]);
+  let min = Math.min(...values), max = Math.max(...values);
+  const pad = Math.max((max - min) * 0.15, 0.5);
+  min -= pad; max += pad;
+  const x = time => left + (state.clip.duration > 0 ? time / state.clip.duration : 0) * (right - left);
+  const y = value => bottom - (value - min) / (max - min) * (bottom - top);
+  const make = (tag, attrs) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+    return node;
+  };
+  svg.append(make("line", { x1: left, y1: bottom, x2: right, y2: bottom, class: "graph-axis" }));
+  svg.append(make("line", { x1: left, y1: top, x2: left, y2: bottom, class: "graph-axis" }));
+  const points = [];
+  for (let i = 0; i <= 100; i++) {
+    const time = state.clip.duration * i / 100;
+    const value = sampleTrack(track, time)[0];
+    points.push(x(time).toFixed(2) + "," + y(value).toFixed(2));
+  }
+  svg.append(make("polyline", { points: points.join(" "), class: "graph-curve" }));
+  track.keyframes.forEach((key, index) => {
+    const active = state.selectedKey?.track === state.selectedTrack && state.selectedKey?.key === index;
+    svg.append(make("circle", { cx: x(key.time), cy: y(key.value[0]), r: 5,
+      class: active ? "graph-key active" : "graph-key", "data-key": index,
+      tabindex: 0, role: "button", "aria-label": "Graph key " + (index + 1) }));
+  });
+  const selected = state.selectedKey?.track === state.selectedTrack ? track.keyframes[state.selectedKey.key] : null;
+  $("graph-interpolation").value = selected?.easing ?? "linear";
+  $("graph-interpolation").disabled = !selected;
+  $("graph-track-label").textContent = track.target + " · " + track.property + " · component 0";
+}
+
 function init() {
   state.clip = seedClip(); syncData(); draw();
   const runtime = createAnimeRuntime({ resolveTarget: id => $(id) });
@@ -161,7 +201,47 @@ function init() {
   $("undo").addEventListener("click", () => restore(state.undo, state.redo, "Undo"));
   $("redo").addEventListener("click", () => restore(state.redo, state.undo, "Redo"));
   $("validate").addEventListener("click", validateAndLoad); $("export").addEventListener("click", download);
+
   $("json-source").addEventListener("change", validateAndLoad);
+  $("graph-interpolation").addEventListener("change", event => {
+    if (!state.selectedKey) return;
+    snapshot();
+    const { track, key } = state.selectedKey;
+    state.clip.tracks[track].keyframes[key].easing = event.target.value;
+    syncData(); draw(); setStatus("Graph interpolation updated.");
+  });
+  const graph = $("graph-svg");
+  graph.addEventListener("pointerdown", event => {
+    const marker = event.target.closest("[data-key]");
+    if (!marker) return;
+    const key = Number(marker.getAttribute("data-key"));
+    const track = state.clip.tracks[state.selectedTrack];
+    const values = track.keyframes.map(item => item.value[0]);
+    let min = Math.min(...values), max = Math.max(...values);
+    const pad = Math.max((max - min) * 0.15, 0.5);
+    min -= pad; max += pad;
+    snapshot();
+    state.selectedKey = { track: state.selectedTrack, key };
+    state.graphDrag = { track: state.selectedTrack, key, min, max };
+    graph.setPointerCapture(event.pointerId);
+    renderGraph();
+  });
+  graph.addEventListener("pointermove", event => {
+    if (!state.graphDrag) return;
+    const rect = graph.getBoundingClientRect();
+    const localY = (event.clientY - rect.top) / Math.max(rect.height, 1) * 190;
+    const ratio = Math.max(0, Math.min(1, (170 - localY) / 156));
+    const drag = state.graphDrag;
+    state.clip.tracks[drag.track].keyframes[drag.key].value[0] = drag.min + ratio * (drag.max - drag.min);
+    renderGraph();
+  });
+  const finishGraphDrag = () => {
+    if (!state.graphDrag) return;
+    state.graphDrag = null;
+    syncData(); draw(); setStatus("Graph value updated in the shared animation clip.");
+  };
+  graph.addEventListener("pointerup", finishGraphDrag);
+  graph.addEventListener("pointercancel", finishGraphDrag);
   setStatus("Ready · select a track, add a key, or drag an existing keyframe.");
 }
 init();
