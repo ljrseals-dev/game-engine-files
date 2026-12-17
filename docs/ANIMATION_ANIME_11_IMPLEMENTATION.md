@@ -53,3 +53,15 @@ PR #7 installation/export changes have not been ported. No claim is made that pa
 - Exact ANIME-11 head CI: pending / NOT VERIFIED.
 
 Do not mark this milestone complete or merge until every acceptance criterion is implemented and validated on the exact PR head.
+
+
+## ANIME-11 CI follow-up
+
+- Initial PR #10 head `57afb6305909de92eb28a98072530614d6cbb7b9` was tested by workflow run `50111048993`.
+- Browser contract job: PASS (contract tests and Vite production build).
+- Native configure: PASS.
+- Native build: FAIL before CTest. The compiler reported `ValidTransform` was not declared in `skeletal_model.hpp`.
+- Corrective change: define and use finite transform/quaternion validation before `Skeleton::AddBone`, and reject non-finite pose blend weights and bone-mask values.
+- Corrective commit: `b888fb76ec7c839920039eb8577e2a199cfbb744`.
+- CTest after this correction: NOT RUN.
+- CI for corrective commit / current PR head: NOT VERIFIED at time of this update.
