@@ -15,6 +15,15 @@ struct BoneTransform {
 
 struct Bone { std::string name; int parent = -1; BoneTransform bind; };
 
+inline bool ValidTransform(const BoneTransform& t) {
+    const float qn = t.rotation.x*t.rotation.x + t.rotation.y*t.rotation.y +
+                     t.rotation.z*t.rotation.z + t.rotation.w*t.rotation.w;
+    return core::IsFinite(t.position) && core::IsFinite(t.scale) &&
+           std::isfinite(t.rotation.x) && std::isfinite(t.rotation.y) &&
+           std::isfinite(t.rotation.z) && std::isfinite(t.rotation.w) &&
+           std::isfinite(qn) && qn > 1e-12f;
+}
+
 class Skeleton {
 public:
     // Parents must be added before children (so index order is a valid evaluation order). Names are unique.
@@ -22,7 +31,10 @@ public:
         if (name.empty()) return core::Result<int>(core::ErrorCode::InvalidArgument, "empty bone name");
         if (Find(name) >= 0) return core::Result<int>(core::ErrorCode::AlreadyExists, "duplicate bone '" + name + "'");
         if (parent < -1 || parent >= (int)bones_.size()) return core::Result<int>(core::ErrorCode::InvalidArgument, "parent must be an existing bone or -1");
-        bones_.push_back({name, parent, bind});
+        if (!ValidTransform(bind)) return core::Result<int>(core::ErrorCode::InvalidArgument, "bind transform must be finite with a non-zero quaternion");
+        BoneTransform normalized = bind;
+        normalized.rotation = normalized.rotation.Normalized();
+        bones_.push_back({name, parent, normalized});
         return (int)bones_.size() - 1;
     }
     int Find(const std::string& name) const { for (size_t i = 0; i < bones_.size(); ++i) if (bones_[i].name == name) return (int)i; return -1; }
@@ -42,7 +54,14 @@ inline BoneTransform Blend(const BoneTransform& a, const BoneTransform& b, float
 // Per-bone weight (mask) blend: result = a + (b - a) * w * mask[i]. Missing mask entries count as 1.
 inline core::Result<Pose> BlendPoses(const Pose& a, const Pose& b, float w, const std::vector<float>* mask = nullptr) {
     if (a.local.size() != b.local.size()) return core::Result<Pose>(core::ErrorCode::InvalidArgument, "pose size mismatch");
-    w = std::min(std::max(std::isfinite(w) ? w : 0.0f, 0.0f), 1.0f);
+    if (!std::isfinite(w)) return core::Result<Pose>(core::ErrorCode::InvalidArgument, "blend weight must be finite");
+    if (mask) for (float value : *mask)
+        if (!std::isfinite(value)) return core::Result<Pose>(core::ErrorCode::InvalidArgument, "bone mask values must be finite");
+    for (const auto& transform : a.local) if (!ValidTransform(transform))
+        return core::Result<Pose>(core::ErrorCode::InvalidArgument, "source pose contains an invalid transform");
+    for (const auto& transform : b.local) if (!ValidTransform(transform))
+        return core::Result<Pose>(core::ErrorCode::InvalidArgument, "target pose contains an invalid transform");
+    w = std::min(std::max(w, 0.0f), 1.0f);
     Pose r; r.local.resize(a.local.size());
     for (size_t i = 0; i < a.local.size(); ++i) {
         float m = mask && i < mask->size() ? std::min(std::max((*mask)[i], 0.0f), 1.0f) : 1.0f;
