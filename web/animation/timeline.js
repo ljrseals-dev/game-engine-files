@@ -3,7 +3,7 @@ import { createAnimeRuntime } from "./anime-runtime.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { clip: null, playback: null, zoom: 1, selectedTrack: 0, selectedKey: null,
-  clipboard: null, undo: [], redo: [], dragging: false };
+  clipboard: null, undo: [], redo: [], drag: null };
 
 function seedClip() {
   return { schemaVersion: 1, id: "editor-demo", name: "Motion Study", duration: 2, frameRate: 60, loop: true,
@@ -41,29 +41,41 @@ function draw() {
       });
       mark.addEventListener("pointerdown", event => {
         event.preventDefault(); event.stopPropagation();
-        state.selectedTrack = index; state.selectedKey = { track: index, key: keyIndex };
-        state.dragging = true; mark.setPointerCapture(event.pointerId); draw();
+        snapshot();
+        state.selectedTrack = index;
+        state.selectedKey = { track: index, key: keyIndex };
+        state.drag = { track: index, key: keyIndex, marker: mark, lane };
+        lane.setPointerCapture(event.pointerId);
+        mark.classList.add("active");
       });
-      mark.addEventListener("pointermove", event => {
-        if (!state.dragging || !state.selectedKey || state.selectedKey.track !== index) return;
-        const rect = lane.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-        const next = frameTime(ratio * clip.duration);
-        const keys = clip.tracks[index].keyframes;
-        const selected = state.selectedKey.key;
-        const min = selected > 0 ? keys[selected - 1].time + 1 / clip.frameRate : 0;
-        const max = selected + 1 < keys.length ? keys[selected + 1].time - 1 / clip.frameRate : clip.duration;
-        keys[selected].time = Math.max(min, Math.min(max, next));
-        $("scrubber").value = String(keys[selected].time);
-        syncData(); seek(); draw();
-      });
-      const finishDrag = () => {
-        if (state.dragging) { state.dragging = false; setStatus("Keyframe moved · frame-snapped."); }
-      };
-      mark.addEventListener("pointerup", finishDrag);
-      mark.addEventListener("pointercancel", finishDrag);
       lane.append(mark);
     });
+    lane.addEventListener("pointermove", event => {
+      if (!state.drag || state.drag.track !== index) return;
+      const rect = lane.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)));
+      const keys = clip.tracks[index].keyframes;
+      const keyIndex = state.drag.key;
+      const min = keyIndex > 0 ? keys[keyIndex - 1].time + 1 / clip.frameRate : 0;
+      const max = keyIndex + 1 < keys.length ? keys[keyIndex + 1].time - 1 / clip.frameRate : clip.duration;
+      const next = Math.max(min, Math.min(max, frameTime(ratio * clip.duration)));
+      keys[keyIndex].time = next;
+      state.drag.marker.style.left = `${clip.duration ? next / clip.duration * 100 : 0}%`;
+      state.drag.marker.title = `${next.toFixed(3)}s · ${keys[keyIndex].easing}`;
+      $("scrubber").value = String(next); seek();
+    });
+    const finishDrag = () => {
+      if (!state.drag || state.drag.track !== index) return;
+      const moved = state.drag;
+      state.drag = null;
+      const keys = clip.tracks[index].keyframes;
+      const movedKey = keys.splice(moved.key, 1)[0];
+      keys.push(movedKey); keys.sort((a, b) => a.time - b.time);
+      state.selectedKey = { track: index, key: keys.indexOf(movedKey) };
+      syncData(); draw(); setStatus("Keyframe moved · frame-snapped.");
+    };
+    lane.addEventListener("pointerup", finishDrag);
+    lane.addEventListener("pointercancel", finishDrag);
     row.addEventListener("click", () => { state.selectedTrack = index; state.selectedKey = null; draw(); });
     $("tracks").append(row);
   });
