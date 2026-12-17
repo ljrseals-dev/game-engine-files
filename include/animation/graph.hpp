@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <utility>
 #include <vector>
 #include "core/result.hpp"
 
@@ -38,6 +39,10 @@ public:
                 !std::isfinite(key.incoming.time) || !std::isfinite(key.incoming.value) ||
                 !std::isfinite(key.outgoing.time) || !std::isfinite(key.outgoing.value))
                 return {core::ErrorCode::InvalidArgument, "curve keys and tangents must be finite"};
+            if (key.interpolation != Interpolation::Constant &&
+                key.interpolation != Interpolation::Linear &&
+                key.interpolation != Interpolation::CubicBezier)
+                return {core::ErrorCode::InvalidArgument, "curve interpolation mode is invalid"};
             if (key.incoming.time > 0.0 || key.outgoing.time < 0.0)
                 return {core::ErrorCode::InvalidArgument, "incoming time handles must be <= 0 and outgoing handles >= 0"};
             if (i && !(key.time > keys_[i - 1].time))
