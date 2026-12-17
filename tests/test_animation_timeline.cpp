@@ -38,7 +38,7 @@ int main() {
     CHECK(doc.Select({KeyRef{0,1}, KeyRef{1,0}}));
     CHECK(doc.SetInterpolation(Interpolation::Step));
     CHECK(doc.Clip().tracks[0].keyframes[1].interpolation == Interpolation::Step);
-    CHECK(doc.MoveSelection(0.25)); // move into free frames; collisions remain rejected
+    CHECK(doc.MoveSelection(0.25));
     CHECK_NEAR(doc.Clip().tracks[0].keyframes[1].time, 0.75, 1e-9);
     CHECK(doc.Selection().size() == 2);
     CHECK(doc.SetTrackLocked(0, true));
