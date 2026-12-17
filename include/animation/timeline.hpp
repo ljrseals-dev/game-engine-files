@@ -25,13 +25,19 @@ public:
     core::Status Validate() const { return bridge::Validate(clip_); }
 
     core::Status SetTrackLocked(std::size_t track, bool locked) {
-        if (!ValidTrack(track)) return BadTrack(); states_[track].locked = locked; return core::Status::Ok();
+        if (!ValidTrack(track)) return BadTrack();
+        states_[track].locked = locked;
+        return core::Status::Ok();
     }
     core::Status SetTrackVisible(std::size_t track, bool visible) {
-        if (!ValidTrack(track)) return BadTrack(); states_[track].visible = visible; return core::Status::Ok();
+        if (!ValidTrack(track)) return BadTrack();
+        states_[track].visible = visible;
+        return core::Status::Ok();
     }
     core::Status SetTrackGroup(std::size_t track, const std::string& group) {
-        if (!ValidTrack(track)) return BadTrack(); states_[track].group = group; return core::Status::Ok();
+        if (!ValidTrack(track)) return BadTrack();
+        states_[track].group = group;
+        return core::Status::Ok();
     }
     core::Status Select(const std::vector<KeyRef>& refs) {
         std::vector<KeyRef> next;
