@@ -22,7 +22,10 @@ public:
         if (name.empty()) return core::Result<int>(core::ErrorCode::InvalidArgument, "empty bone name");
         if (Find(name) >= 0) return core::Result<int>(core::ErrorCode::AlreadyExists, "duplicate bone '" + name + "'");
         if (parent < -1 || parent >= (int)bones_.size()) return core::Result<int>(core::ErrorCode::InvalidArgument, "parent must be an existing bone or -1");
-        bones_.push_back({name, parent, bind});
+        if (!ValidTransform(bind)) return core::Result<int>(core::ErrorCode::InvalidArgument, "bind transform must be finite with a non-zero quaternion");
+        BoneTransform normalized = bind;
+        normalized.rotation = normalized.rotation.Normalized();
+        bones_.push_back({name, parent, normalized});
         return (int)bones_.size() - 1;
     }
     int Find(const std::string& name) const { for (size_t i = 0; i < bones_.size(); ++i) if (bones_[i].name == name) return (int)i; return -1; }
