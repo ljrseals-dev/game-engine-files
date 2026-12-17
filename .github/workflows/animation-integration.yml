@@ -2,7 +2,7 @@ name: Animation integration
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/animejs-animation-integration]
     paths:
       - "CMakeLists.txt"
       - "include/animation/**"
