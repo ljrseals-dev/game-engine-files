@@ -9,6 +9,9 @@ on:
       - "tests/**"
       - "web/**"
       - "docs/ANIMATION_*.md"
+      - "docs/audit/**"
+      - "docs/validation/UE-*.json"
+      - "docs/UNREALISTIC-ENGINE-ROADMAP.md"
       - "docs/ANIME_INTEGRATION.md"
       - ".github/workflows/animation-integration.yml"
   push:
