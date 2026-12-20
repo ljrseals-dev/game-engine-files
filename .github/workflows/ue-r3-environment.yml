@@ -69,9 +69,13 @@ jobs:
         run: cmake --build build --parallel 2
       - name: Run complete CTest suite
         run: ctest --test-dir build --output-on-failure
+      - name: Configure optimized benchmark build
+        run: cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DUE_WERROR=ON
+      - name: Build optimized benchmark executable
+        run: cmake --build build-release --target ue_bench --parallel 2
       - name: Execute repeatable engine benchmarks
         run: |
-          ./build/ue_bench | tee ue-benchmarks.txt
+          ./build-release/ue_bench | tee ue-benchmarks.txt
           sha256sum ue-benchmarks.txt > ue-benchmarks.sha256
       - name: Configure AddressSanitizer
         run: cmake -S . -B build-asan -G Ninja -DUE_WERROR=ON -DUE_SANITIZE=address

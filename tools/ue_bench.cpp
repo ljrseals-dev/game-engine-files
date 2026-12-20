@@ -53,6 +53,11 @@ int main(int argc, char** argv) {
 #else
         "unknown"
 #endif
+#if defined(NDEBUG)
+        ,"Release"
+#else
+        ,"Debug"
+#endif
     );
     std::string scenes = argc > 1 ? argv[1] : std::string(UE_SOURCE_DIR) + "/scenes";
     { physics::PhysicsWorld w; for (int i = 0; i < 1000; ++i) { physics::BodyDesc d; d.position = {(float)(i % 40) * 0.6f, (float)(i / 40) * 0.6f + 0.5f}; d.shape = physics::Shape::Circle(0.25f); w.AddBody(d); }
