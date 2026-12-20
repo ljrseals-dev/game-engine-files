@@ -19,11 +19,12 @@ struct EndCounter : eng::Component { int* p = nullptr; void EndPlay() override {
 
 struct App : IApplication {
     int inits = 0, starts = 0, updates = 0, fixeds = 0, renders = 0, shutdowns = 0;
+    double lastRealDt = 0.0;
     bool failInit = false, failFixedAt = false, failShutdown = false;
     std::vector<std::string> order;
     core::Status OnInitialize(Engine&) override { ++inits; order.push_back("init"); return failInit ? core::Status(ErrorCode::Internal, "init failed") : core::Status::Ok(); }
     core::Status OnStart(Engine&) override { ++starts; order.push_back("start"); return core::Status::Ok(); }
-    void OnUpdate(Engine&, double) override { ++updates; }
+    void OnUpdate(Engine&, double realDt) override { ++updates; lastRealDt = realDt; }
     core::Status OnFixedUpdate(Engine&, double) override { ++fixeds; return failFixedAt && fixeds == 3 ? core::Status(ErrorCode::Internal, "fixed failed") : core::Status::Ok(); }
     void OnRender(Engine&, double) override { ++renders; }
     core::Status OnShutdown(Engine&) override { ++shutdowns; order.push_back("shutdown"); return failShutdown ? core::Status(ErrorCode::Internal, "shutdown failed") : core::Status::Ok(); }
@@ -64,6 +65,14 @@ int main() {
     {
         Engine e; core::EngineConfig bad; bad.fixedDt = -1;
         CHECK(!e.Initialize(bad) && e.State() == EngineState::Uninitialized);
+    }
+    // Invalid frame times are rejected before application hooks observe them.
+    {
+        Engine e; App app; CHECK(e.Initialize({}, &app).ok() && e.Start().ok());
+        CHECK(e.Update(std::nan("")) == 0 && e.Update(INFINITY) == 0 && e.Update(-0.01) == 0 && e.Update(0.0) == 0);
+        CHECK(app.updates == 0 && e.StepCount() == 0);
+        CHECK(e.Update(0.01) == 0 && app.updates == 1 && app.lastRealDt == 0.01);
+        CHECK(e.Shutdown().ok());
     }
     // Fixed-step accuracy: N real-time frames -> exactly the right number of steps, independent of frame pacing
     {
