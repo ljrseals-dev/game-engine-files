@@ -178,6 +178,17 @@ int main() {
         CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:begin")) != g_log.end());
         CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:end")) != g_log.end());
     }
+    // Destruction during BeginPlay prevents later components from entering their lifecycle.
+    {
+        g_log.clear();
+        struct DestroyInBegin : Component { void BeginPlay() override { GetOwner()->Destroy(); } };
+        World w; Actor& a = w.Spawn("begin-destroy");
+        a.AddComponent<DestroyInBegin>();
+        a.AddComponent<Probe>("after-begin-destroy");
+        w.Step();
+        CHECK(w.ActorCount() == 0);
+        CHECK(std::find(g_log.begin(), g_log.end(), std::string("after-begin-destroy:begin")) == g_log.end());
+    }
     // An actor destroyed before its first step never enters the component lifecycle.
     {
         g_log.clear(); World w;
