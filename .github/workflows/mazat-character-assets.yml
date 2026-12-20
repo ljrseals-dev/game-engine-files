@@ -1,0 +1,21 @@
+name: mazat-character-assets
+on:
+  push:
+    paths:
+      - "include/character/**"
+      - "tests/test_character_asset.cpp"
+      - ".github/workflows/mazat-character-assets.yml"
+  pull_request:
+    paths:
+      - "include/character/**"
+      - "tests/test_character_asset.cpp"
+      - ".github/workflows/mazat-character-assets.yml"
+jobs:
+  cxx17-character-asset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile standalone C++17 acceptance test
+        run: c++ -std=c++17 -Wall -Wextra -Werror -pedantic -Iinclude tests/test_character_asset.cpp -o /tmp/test_character_asset
+      - name: Run standalone acceptance test
+        run: /tmp/test_character_asset
