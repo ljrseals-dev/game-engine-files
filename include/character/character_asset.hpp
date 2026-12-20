@@ -12,22 +12,22 @@
 
 namespace ue::character {
 constexpr std::size_t kMaxBones = 4096, kMaxVertices = 2000000, kMaxIndices = 6000000;
-struct Bounds { Vec3 minimum{}, maximum{}; bool valid = false; };
+struct Bounds { core::Vec3 minimum{}, maximum{}; bool valid = false; };
 struct SkinInfluence { std::array<std::uint16_t,4> joints{{0,0,0,0}}; std::array<float,4> weights{{1,0,0,0}}; };
-struct Vertex { Vec3 position{}, normal{0,1,0}; std::array<float,2> uv{{0,0}}; SkinInfluence skin{}; };
+struct Vertex { core::Vec3 position{}, normal{0,1,0}; std::array<float,2> uv{{0,0}}; SkinInfluence skin{}; };
 struct Mesh { std::string id,name,materialId; std::vector<Vertex> vertices; std::vector<std::uint32_t> indices; Bounds bounds{}; };
 struct Material {
  std::string id,name; std::array<float,4> baseColor{{1,1,1,1}};
  float metallic=0,roughness=1; std::string baseColorTexture,normalTexture,emissiveTexture;
  bool hasUnsupportedShaderFeatures=false;
 };
-struct MorphTarget { std::string id,name,meshId; std::vector<Vec3> positionDeltas,normalDeltas; };
+struct MorphTarget { std::string id,name,meshId; std::vector<core::Vec3> positionDeltas,normalDeltas; };
 struct AssetInfo {
  std::string id,name,sourceFormat,sourceSha256,licenseName,licenseUrl,attribution;
  std::string handedness="right",upAxis="Y",forwardAxis="Z"; float metersPerUnit=1.0f;
 };
 struct CharacterAsset {
- AssetInfo info; Skeleton skeleton; std::vector<Mesh> meshes; std::vector<Material> materials; std::vector<MorphTarget> morphTargets; Bounds bounds{};
+ AssetInfo info; anim::Skeleton skeleton; std::vector<Mesh> meshes; std::vector<Material> materials; std::vector<MorphTarget> morphTargets; Bounds bounds{};
  core::Status Validate() const {
   if(info.id.empty()||info.name.empty()) return {core::ErrorCode::InvalidArgument,"character identity is required"};
   if(!std::isfinite(info.metersPerUnit)||info.metersPerUnit<=0) return {core::ErrorCode::OutOfRange,"metersPerUnit must be finite and positive"};
