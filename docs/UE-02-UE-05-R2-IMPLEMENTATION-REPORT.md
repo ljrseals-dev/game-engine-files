@@ -78,7 +78,14 @@
 
 ## Exact-head validation
 
-The R2 evidence records explicitly distinguish source changes from executed evidence. At report creation:
+The R2 evidence records explicitly distinguish source changes from executed evidence. The initial PR #16 workflow on head `937c4af0c36702ad934094db50a8ada176dfecf6` established:
+- C++17 configure/build: PASS.
+- Browser contract tests and production build: PASS.
+- CTest: FAIL, 50/51; the only failure was an incorrect assertion in the newly added `ue_test_world` destruction-during-Tick test. The implementation behavior was correct: the sibling component had already received BeginPlay before Tick began, so its lifecycle required EndPlay even though it must not receive Tick.
+- Corrective test commits: `2e49d74d0b967c7c1295c1de62ad5fa5812be8f0` and `ba96006950f9a3a405a7f8fb9c546d791b2fe602`. The corrected expectation checks BeginPlay/EndPlay balance and no later Tick; a separate case covers destruction during BeginPlay.
+- Exact-head rerun for `ba96006950f9a3a405a7f8fb9c546d791b2fe602`: queued at report update time.
+
+At report creation:
 - Native configure/build: NOT RUN / CI pending.
 - CTest: NOT RUN / CI pending.
 - ASan/UBSan: NOT RUN / CI pending.
