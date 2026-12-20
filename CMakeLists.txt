@@ -107,6 +107,14 @@ if(UE_BUILD_TESTS)
   add_executable(ue_bench tools/ue_bench.cpp)
   ue_target_flags(ue_bench)
 
+  # Portable CPU BVH reference and standalone reproducible acceleration benchmark.
+  add_executable(ue_bvh_bench tools/ue_bvh_bench.cpp)
+  ue_target_flags(ue_bvh_bench)
+
+  add_executable(ue_test_acceleration tests/test_acceleration.cpp)
+  ue_target_flags(ue_test_acceleration)
+  add_test(NAME ue_test_acceleration COMMAND ue_test_acceleration)
+
   # ---- the nine v0.4 demos; each verifies its own output, then ue_inspect re-checks the files independently
   set(UE_DEMOS bouncing_ball character ik_walk physics_playground multi_actor hdr_grading scene_roundtrip headless_sim editor)
   foreach(d ${UE_DEMOS})
