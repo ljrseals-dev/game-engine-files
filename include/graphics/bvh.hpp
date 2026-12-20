@@ -220,7 +220,7 @@ private:
     }
     static Vec3 Centroid(const Triangle& t) { return (t.a+t.b+t.c)*(1.0f/3.0f); }
     static bool Degenerate(const Triangle& t) {
-        return (t.b-t.a).Cross(t.c-t.a).LengthSq()<1.0e-20f;
+        const Vec3 n=(t.b-t.a).Cross(t.c-t.a); return n.Dot(n)<1.0e-20f;
     }
     static float Component(Vec3 v,int axis) { return axis==0?v.x:(axis==1?v.y:v.z); }
     static float BucketCost(const Bucket& b) { return float(b.count)*b.bounds.Area(); }
