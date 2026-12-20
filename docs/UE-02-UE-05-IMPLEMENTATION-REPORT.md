@@ -72,7 +72,7 @@ Per-milestone records in `docs/validation/UE-02.json` through `UE-05.json` conta
 
 ## Remaining work
 
-1. Inspect exact-head sanitizer CTest and record its final result.
+1. Re-run native, browser and sanitizer acceptance on every subsequent source-code revision; the recorded implementation ref passed all three suites.
 2. Expand UE-02 acceptance around hierarchy and serialization edge cases.
 3. Implement and test the missing renderer capabilities rather than inferring them from existing 2D/HDR code.
 4. Add raycast/contact and performance coverage; evaluate CCD and angular dynamics as separate increments.
@@ -80,4 +80,4 @@ Per-milestone records in `docs/validation/UE-02.json` through `UE-05.json` conta
 6. Record any further benchmark improvements with the same machine/compiler/configuration and retain CI artifacts.
 7. Keep the pull request draft until all required checks are green and all remaining acceptance criteria have evidence.
 
-**Final project disposition: INSUFFICIENT_EVIDENCE.** The exact PR merge ref passed the standard native and browser suites, but this branch does not yet complete all four milestones.
+**Final project disposition: INSUFFICIENT_EVIDENCE.** The exact PR merge ref passed the standard native, browser and ASan/UBSan suites, but this branch does not yet complete all four milestones.
