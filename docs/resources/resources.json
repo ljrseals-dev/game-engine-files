@@ -1,8 +1,8 @@
 {
   "catalog_version": 1,
   "project": "Unrealistic Engine",
-  "milestone": "UE-RESOURCE-01",
-  "schema_note": "Every record is an evidence-led evaluation. License values marked UNVERIFIED or *_REQUIRES_REVIEW are intentionally unresolved.",
+  "milestone": "UE-RESOURCE-03",
+  "schema_note": "UE-RESOURCE-03 extends the UE-RESOURCE-01 catalog with next-generation physics, animation compression, mesh/texture processing, audio, navigation, and asset-pipeline references. Every record is an evidence-led evaluation. License values marked UNVERIFIED or *_REVIEW are intentionally unresolved; references are not approved dependencies.",
   "resources": [
     {
       "resource_id": "o3de",
@@ -544,6 +544,178 @@
       "known_limitations": "Use as SH-4 optimization reference only; no desktop algorithm or dependency is automatically target-compatible.",
       "recommended_adoption_status": "RESEARCH_REQUIRED",
       "license_evidence": "Not independently verified for the exact referenced content; do not copy or redistribute until reviewed."
+    },
+    {
+      "resource_id": "box3d",
+      "name": "Box3D",
+      "url": "https://github.com/erincatto/box3d",
+      "upstream_repository": "https://github.com/erincatto/box3d",
+      "purpose": "Evaluate a modern C17 3D collision and rigid-body foundation for a future optional Unrealistic Engine physics backend.",
+      "technical_category": "physics_3d",
+      "license": "MIT",
+      "supported_languages": [
+        "C"
+      ],
+      "cxx_standard": "C17 core; sample/tool requirements vary",
+      "platform_compatibility": "Desktop CPU targets; SIMD paths include SSE2/AVX2/NEON; SH-4 compatibility NOT VERIFIED",
+      "dependency_requirements": "CMake; SIMD is configurable; inspect exact pinned revision and build options before adoption",
+      "integration_complexity": "HIGH",
+      "architectural_relevance": "Potential C API backend behind a narrow physics adapter; preserve the engine's C++17 public API and current CPU-first implementation.",
+      "potential_performance_benefits": "Potential modern collision/solver capabilities; no performance claim until same-scene benchmarks compare current engine and candidate.",
+      "known_limitations": "Not a drop-in replacement; C17 core does not establish SH-4 support; SIMD, determinism, floating-point behavior, and full license inventory require pinned-revision review.",
+      "recommended_adoption_status": "RESEARCH_REQUIRED",
+      "license_evidence": "Upstream identifies MIT; re-verify LICENSE and third-party notices at the exact pinned commit before redistribution."
+    },
+    {
+      "resource_id": "acl_animation",
+      "name": "Animation Compression Library (ACL)",
+      "url": "https://github.com/nfrechette/acl",
+      "upstream_repository": "https://github.com/nfrechette/acl",
+      "purpose": "Evaluate memory-efficient skeletal animation compression and runtime decompression.",
+      "technical_category": "animation_compression",
+      "license": "MIT",
+      "supported_languages": [
+        "C++"
+      ],
+      "cxx_standard": "C++ (verify exact release and compiler requirements)",
+      "platform_compatibility": "Desktop-oriented; embedded and SH-4 portability NOT VERIFIED",
+      "dependency_requirements": "Standalone library; audit optional tools and build dependencies at pinned revision",
+      "integration_complexity": "HIGH",
+      "architectural_relevance": "Potential offline asset-cooker stage with a small runtime decoder adapter; keep existing animation model usable without ACL.",
+      "potential_performance_benefits": "Potential reduction in animation clip storage and bandwidth; measure compressed size, decode cost, pose error, and memory on target hardware.",
+      "known_limitations": "Compression quality and decoder throughput are data- and platform-dependent; no SH-4 support or current engine integration is established.",
+      "recommended_adoption_status": "RESEARCH_REQUIRED",
+      "license_evidence": "Upstream identifies MIT; verify exact revision and all bundled notices before adoption."
+    },
+    {
+      "resource_id": "meshoptimizer",
+      "name": "meshoptimizer",
+      "url": "https://github.com/zeux/meshoptimizer",
+      "upstream_repository": "https://github.com/zeux/meshoptimizer",
+      "purpose": "Evaluate offline mesh indexing, vertex-cache and vertex-fetch optimization, simplification, and geometry compression.",
+      "technical_category": "mesh_processing",
+      "license": "MIT",
+      "supported_languages": [
+        "C",
+        "C++"
+      ],
+      "cxx_standard": "C++ (verify exact release requirements)",
+      "platform_compatibility": "Desktop asset-cooking tools; runtime use and SH-4 fit depend on selected APIs",
+      "dependency_requirements": "Can be built as a focused library; inspect enabled tools and exact revision",
+      "integration_complexity": "MEDIUM",
+      "architectural_relevance": "Prefer offline asset-cooker integration that emits compact engine-native mesh data; avoid adding runtime dependency unless measurements justify it.",
+      "potential_performance_benefits": "Potentially smaller meshes and improved vertex/index locality; verify with deterministic before/after geometry and renderer benchmarks.",
+      "known_limitations": "Optimization is not a substitute for a mesh importer or renderer; simplification can alter geometry and must be bounded by error metrics.",
+      "recommended_adoption_status": "OPTIONAL_DEPENDENCY",
+      "license_evidence": "Upstream identifies MIT; re-check exact revision and notices before redistribution."
+    },
+    {
+      "resource_id": "basis_universal",
+      "name": "Basis Universal",
+      "url": "https://github.com/BinomialLLC/basis_universal",
+      "upstream_repository": "https://github.com/BinomialLLC/basis_universal",
+      "purpose": "Evaluate offline texture encoding and runtime transcoding for portable compressed texture assets.",
+      "technical_category": "texture_pipeline",
+      "license": "Apache-2.0_WITH_THIRD_PARTY_REVIEW",
+      "supported_languages": [
+        "C",
+        "C++"
+      ],
+      "cxx_standard": "C++ (verify exact release requirements)",
+      "platform_compatibility": "Desktop tools and GPU texture targets; Dreamcast PVR compatibility requires a separate format/backend study",
+      "dependency_requirements": "Encoder/transcoder components and bundled third-party code; inspect license inventory and build configuration",
+      "integration_complexity": "HIGH",
+      "architectural_relevance": "Candidate offline conversion pipeline; target-specific output should be selected by a platform capability manifest rather than assuming one universal texture format.",
+      "potential_performance_benefits": "Potential smaller packaged textures and reduced upload/storage cost; no benefit claimed without quality, size, and decode benchmarks.",
+      "known_limitations": "Basis/KTX2 support does not automatically provide a complete KTX2 implementation or a Dreamcast-compatible output path; third-party license exceptions require review.",
+      "recommended_adoption_status": "RESEARCH_REQUIRED",
+      "license_evidence": "Main project describes Apache-2.0; repository includes third-party license inventory and exceptions. Audit each shipped component at pinned revision."
+    },
+    {
+      "resource_id": "ktx_software",
+      "name": "KTX-Software",
+      "url": "https://github.com/KhronosGroup/KTX-Software",
+      "upstream_repository": "https://github.com/KhronosGroup/KTX-Software",
+      "purpose": "Evaluate KTX container tooling and texture interchange alongside Basis Universal.",
+      "technical_category": "texture_formats",
+      "license": "Apache-2.0_WITH_THIRD_PARTY_REVIEW",
+      "supported_languages": [
+        "C",
+        "C++"
+      ],
+      "cxx_standard": "C++ (verify exact release requirements)",
+      "platform_compatibility": "Desktop asset tools; runtime/platform support varies by component",
+      "dependency_requirements": "CMake and optional codec/transcoder components; audit third-party notices",
+      "integration_complexity": "HIGH",
+      "architectural_relevance": "Potential asset-cooker/container reference; keep KTX parsing and texture transcoding as separable capabilities.",
+      "potential_performance_benefits": "Potential streamlined texture packaging and target-specific transcoding; measure final package size, decode cost, and image quality.",
+      "known_limitations": "Repository-wide license labels do not settle every bundled dependency; special exceptions and component selection need review.",
+      "recommended_adoption_status": "RESEARCH_REQUIRED",
+      "license_evidence": "Repository states Apache-2.0 for project files with third-party exceptions; verify selected components and their exact notices."
+    },
+    {
+      "resource_id": "miniaudio",
+      "name": "miniaudio",
+      "url": "https://github.com/mackron/miniaudio",
+      "upstream_repository": "https://github.com/mackron/miniaudio",
+      "purpose": "Evaluate a lightweight cross-platform audio backend for mixing, decoding, streaming, and spatial audio.",
+      "technical_category": "audio_runtime",
+      "license": "PUBLIC_DOMAIN_OR_MIT-0",
+      "supported_languages": [
+        "C",
+        "C++"
+      ],
+      "cxx_standard": "C99/C++ compatible API; verify compiler configuration",
+      "platform_compatibility": "Desktop and browser via Emscripten; Dreamcast requires a separate KallistiOS/AICA backend and is NOT VERIFIED",
+      "dependency_requirements": "Single-file library; platform audio device backends and optional decoders",
+      "integration_complexity": "MEDIUM",
+      "architectural_relevance": "Potential desktop/browser backend behind an engine-owned audio interface; do not couple gameplay/audio graph APIs to miniaudio types.",
+      "potential_performance_benefits": "Potential low-friction audio device, mixing, streaming, and spatialization support; benchmark latency and CPU use on each target.",
+      "known_limitations": "AICA/KallistiOS support is not established; choose and preserve one permitted license option and inspect decoder-specific terms.",
+      "recommended_adoption_status": "OPTIONAL_DEPENDENCY",
+      "license_evidence": "Upstream offers public-domain or MIT No Attribution terms; verify selected license file and optional decoder notices at pinned revision."
+    },
+    {
+      "resource_id": "recast_navigation",
+      "name": "Recast Navigation",
+      "url": "https://github.com/recastnavigation/recastnavigation",
+      "upstream_repository": "https://github.com/recastnavigation/recastnavigation",
+      "purpose": "Evaluate offline navmesh generation and runtime pathfinding/crowd foundations.",
+      "technical_category": "navigation_ai",
+      "license": "ZLIB",
+      "supported_languages": [
+        "C++"
+      ],
+      "cxx_standard": "C++ (verify exact release requirements)",
+      "platform_compatibility": "Desktop; memory and compiler portability for SH-4 NOT VERIFIED",
+      "dependency_requirements": "Recast build tools and Detour runtime components; optional crowd layer",
+      "integration_complexity": "HIGH",
+      "architectural_relevance": "Potential offline Recast bake plus a bounded Detour runtime adapter; keep navigation data independent from renderer and scene object ownership.",
+      "potential_performance_benefits": "Potential efficient polygon navigation and tiled world updates; validate path quality, memory, and query latency on representative maps.",
+      "known_limitations": "Navmesh generation is not a complete AI system; crowd behavior, dynamic obstacles, serialization, and Dreamcast budgets require separate qualification.",
+      "recommended_adoption_status": "RESEARCH_REQUIRED",
+      "license_evidence": "Upstream identifies zlib license; re-verify exact revision and notices before redistribution."
+    },
+    {
+      "resource_id": "essence_asset_pipeline",
+      "name": "Essence Asset Pipeline",
+      "url": "https://github.com/PrettyNeatSoftware/essence",
+      "upstream_repository": "https://github.com/PrettyNeatSoftware/essence",
+      "purpose": "Study a game-asset pipeline with dependency tracking, caching, incremental builds, and hot reload.",
+      "technical_category": "asset_pipeline",
+      "license": "UNVERIFIED",
+      "supported_languages": [
+        "C++"
+      ],
+      "cxx_standard": "Verify exact repository revision",
+      "platform_compatibility": "Desktop authoring/build tools; runtime portability is not assumed",
+      "dependency_requirements": "Inspect repository build system, external tools, and transitive dependencies before any use",
+      "integration_complexity": "HIGH",
+      "architectural_relevance": "Architecture reference for a deterministic asset cooker and dependency graph; do not import code until license and platform review are complete.",
+      "potential_performance_benefits": "Potential reduced rebuild time through dependency-aware incremental processing; benchmark cold and warm asset builds.",
+      "known_limitations": "License and maintenance status require direct verification; do not vendor or redistribute until cleared.",
+      "recommended_adoption_status": "INSUFFICIENT_EVIDENCE",
+      "license_evidence": "UNVERIFIED: inspect repository license and all third-party components at a pinned commit before any code reuse."
     }
   ]
 }
