@@ -11,6 +11,12 @@ int main() {
     Keyframe b; b.time = 1.0; b.value.data = {{10, 4, 0, 0}};
     t.keyframes = {a, b}; c.tracks.push_back(t);
     CHECK(Validate(c).ok());
+    Clip duplicate = c; duplicate.tracks.push_back(duplicate.tracks.front());
+    CHECK(!Validate(duplicate));
+    Clip invalidProperty = c; invalidProperty.tracks[0].property = static_cast<Property>(255); CHECK(!Validate(invalidProperty));
+    Clip invalidType = c; invalidType.tracks[0].type = static_cast<ValueType>(255); CHECK(!Validate(invalidType));
+    Clip invalidInterpolation = c; invalidInterpolation.tracks[0].keyframes[0].interpolation = static_cast<Interpolation>(255); CHECK(!Validate(invalidInterpolation));
+
     auto mid = Sample(c.tracks[0], 0.5);
     CHECK(std::fabs(mid.data[0] - 5.0) < 1e-9);
     CHECK(std::fabs(mid.data[1] - 2.0) < 1e-9);

@@ -13,12 +13,19 @@ export function validateClip(clip) {
   if (typeof clip.name !== "string" || !clip.name.trim()) errors.push("name is required");
   if (!finite(clip.duration) || clip.duration < 0) errors.push("duration must be finite and non-negative");
   if (!finite(clip.frameRate) || clip.frameRate <= 0 || clip.frameRate > 1000) errors.push("frameRate must be in (0, 1000]");
+  if (typeof clip.loop !== "boolean") errors.push("loop must be a boolean");
   if (!Array.isArray(clip.tracks)) errors.push("tracks must be an array");
+  const trackIdentities = new Set();
   if (!Array.isArray(clip.tracks)) return errors;
   clip.tracks.forEach((track, ti) => {
     const prefix = `tracks[${ti}]`;
     if (!track || typeof track !== "object") { errors.push(`${prefix} must be an object`); return; }
     if (typeof track.target !== "string" || !track.target.trim()) errors.push(`${prefix}.target is required`);
+    const identity = String(track.target) + "\u001f" + String(track.property) + "\u001f" + String(track.customProperty ?? "");
+    if (typeof track.target === "string" && track.target.trim()) {
+      if (trackIdentities.has(identity)) errors.push(`${prefix} duplicates a target/property track identifier`);
+      trackIdentities.add(identity);
+    }
     if (!PROPERTIES.has(track.property)) errors.push(`${prefix}.property is invalid`);
     if (track.property === "custom" && (typeof track.customProperty !== "string" || !track.customProperty.trim())) errors.push(`${prefix}.customProperty is required`);
     if (!TYPES.has(track.type)) errors.push(`${prefix}.type is invalid`);
