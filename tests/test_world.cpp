@@ -52,6 +52,39 @@ int main() {
         auto cs = a.Components(); CHECK(cs.size() == 3 && cs[0] == &p1 && cs[1] == &p2);
         CHECK(a.GetWorld() == &w);
     }
+    // Component detachment is explicit, refuses mutation during traversal, and balances lifecycle callbacks.
+    {
+        g_log.clear();
+        World w; Actor& a = w.Spawn("detach");
+        a.AddComponent<Probe>("first");
+        a.AddComponent<Probe>("second");
+        w.Step(); g_log.clear();
+        CHECK(a.RemoveComponent<Probe>());
+        CHECK(a.ComponentCount() == 1);
+        CHECK((g_log == std::vector<std::string>{"first:end"}));
+        CHECK(a.RemoveComponent<Probe>());
+        CHECK(a.ComponentCount() == 0);
+        CHECK((g_log == std::vector<std::string>{"first:end", "second:end"}));
+        CHECK(!a.RemoveComponent<Probe>());
+
+        Actor& fresh = w.Spawn("remove-before-begin");
+        fresh.AddComponent<Probe>("never-begun");
+        CHECK(fresh.RemoveComponent<Probe>());
+        CHECK(fresh.ComponentCount() == 0);
+        CHECK((g_log == std::vector<std::string>{"first:end", "second:end"}));
+
+        bool removedDuringTick = true;
+        struct RemoveDuringTick : Component {
+            bool* result;
+            explicit RemoveDuringTick(bool* out) : result(out) {}
+            void Tick(float) override { *result = GetOwner()->RemoveComponent<Probe>(); }
+        };
+        Actor& guarded = w.Spawn("guarded");
+        guarded.AddComponent<RemoveDuringTick>(&removedDuringTick);
+        guarded.AddComponent<Probe>("guarded-probe");
+        w.Step();
+        CHECK(!removedDuringTick && guarded.ComponentCount() == 2);
+    }
     // Lifecycle: BeginPlay lazily, once; EndPlay once; world destruction ends begun components only
     {
         g_log.clear();
