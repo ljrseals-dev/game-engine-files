@@ -1,0 +1,135 @@
+name: UE-R3 Environment Validation
+
+on:
+  push:
+    branches:
+      - feat/unrealistic-engine-ue02-ue05-r3
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ue-r3-environment-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  machine-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture runner and toolchain evidence
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          {
+            echo "UTC: $(date -u +%FT%TZ)"
+            echo "OS:"; cat /etc/os-release
+            echo "KERNEL:"; uname -a
+            echo "ARCH:"; uname -m
+            echo "CPU:"; lscpu
+            echo "MEMORY:"; cat /proc/meminfo
+            echo "DISK:"; df -h
+            echo "FILESYSTEM:"; stat -f -c %T .
+            echo "IDENTITY:"; id
+            echo "VIRTUALIZATION:"; systemd-detect-virt || true
+            echo "GIT:"; git --version
+            echo "CMAKE:"; cmake --version
+            echo "NINJA:"; ninja --version
+            echo "MAKE:"; make --version
+            echo "GCC:"; g++ --version
+            echo "CLANG:"; clang++ --version
+            echo "NODE:"; node --version
+            echo "NPM:"; npm --version
+            echo "PYTHON:"; python3 --version
+            echo "PKG_CONFIG:"; pkg-config --version
+            echo "NETWORK_DNS:"; getent hosts github.com
+            echo "NETWORK_HTTPS:"; curl -fsSI --max-time 15 https://github.com
+          } > artifacts/machine-discovery.txt 2>&1
+          cat artifacts/machine-discovery.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ue-r3-machine-discovery
+          path: artifacts/
+          if-no-files-found: warn
+
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native C++17
+        run: cmake -S . -B build -G Ninja -DUE_WERROR=ON
+      - name: Build all native targets
+        run: cmake --build build --parallel 2
+      - name: Run complete CTest suite
+        run: ctest --test-dir build --output-on-failure
+      - name: Configure AddressSanitizer
+        run: cmake -S . -B build-asan -G Ninja -DUE_WERROR=ON -DUE_SANITIZE=address
+      - name: Build AddressSanitizer targets
+        run: cmake --build build-asan --parallel 2
+      - name: Run AddressSanitizer tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+        run: ctest --test-dir build-asan --output-on-failure
+      - name: Configure UndefinedBehaviorSanitizer
+        run: cmake -S . -B build-ubsan -G Ninja -DUE_WERROR=ON -DUE_SANITIZE=undefined
+      - name: Build UndefinedBehaviorSanitizer targets
+        run: cmake --build build-ubsan --parallel 2
+      - name: Run UndefinedBehaviorSanitizer tests
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-ubsan --output-on-failure
+      - name: Upload native build and renderer outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-r3-native-validation
+          path: |
+            build/Testing/
+            build/outputs/
+            build-asan/Testing/
+            build-ubsan/Testing/
+          if-no-files-found: warn
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify browser package manifest and lockfile state
+        working-directory: web
+        shell: bash
+        run: |
+          node --version
+          npm --version
+          test -f package.json
+          if test -f package-lock.json; then
+            echo "LOCKFILE_PRESENT"
+            npm ci --no-audit --no-fund
+          else
+            echo "LOCKFILE_ABSENT: using manifest-pinned npm install without creating a lockfile"
+            npm install --no-package-lock --no-audit --no-fund
+          fi
+      - name: Run browser contract tests
+        working-directory: web
+        run: npm test
+      - name: Build production browser application
+        working-directory: web
+        run: npm run build
+      - name: Upload browser build output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-r3-browser-validation
+          path: |
+            web/dist/
+            web/test-results/
+          if-no-files-found: warn
