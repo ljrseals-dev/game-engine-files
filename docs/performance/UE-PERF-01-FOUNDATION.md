@@ -39,13 +39,15 @@
 
 ## Baseline benchmark contract
 
-The updated `tools/ue_bench.cpp` keeps the existing CMake target and measures the existing, deterministic workloads:
+The updated `tools/ue_bench.cpp` keeps the existing CMake target and preserves the original deterministic workload set and measures it repeatedly:
 
+- Multi-actor world simulation over 3,000 fixed steps.
+- Multi-actor scene canvas rendering over 100 frames at 640×360.
 - 1,001-body 2D physics world over 120 fixed steps.
 - 500-circle software-render workload over 50 frames at 640×360.
 - HDR resolve workload at 640×360 over 10 resolves.
 
-Each repetition reconstructs its workload outside the timed region. Warm-up and repetition counts are configurable. The report contains mean, median, P90, P95, P99, minimum, maximum, standard deviation, and raw samples in JSON; a Markdown summary is emitted alongside it.
+Each repetition reconstructs its workload outside the timed region. Warm-up and repetition counts are configurable. The report contains mean, median, P90, P95, P99, minimum, maximum, standard deviation, and raw samples in JSON; a Markdown summary is emitted alongside it. The historical positional scene-directory argument remains supported, with --scene-dir also available.
 
 Default command:
 
