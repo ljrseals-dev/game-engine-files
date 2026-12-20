@@ -7,43 +7,153 @@
   "implementation_commit": "e18118ed18d575e752cbdbd5960ab732b92f54d4",
   "implementation_summary": "Narrow-phase collision helpers reject malformed and non-finite geometry.",
   "compiler": {
-    "status": "NOT_RUN",
-    "name": null,
-    "version": null
+    "status": "PASS",
+    "name": "GNU",
+    "version": "15.2.0"
   },
   "build": {
-    "status": "NOT_RUN",
+    "status": "PASS",
     "command": "cmake -S . -B build -DUE_WERROR=ON && cmake --build build --parallel 2",
-    "exit_code": null
+    "exit_code": 0
   },
   "tests": {
-    "status": "NOT_RUN",
+    "status": "PASS",
     "command": "ctest --test-dir build --output-on-failure",
-    "exit_code": null,
-    "passed": [],
+    "exit_code": 0,
+    "passed": [
+      "ue_test_main",
+      "ue_test_edge",
+      "ue_test_engine",
+      "ue_test_core",
+      "ue_test_runtime",
+      "ue_test_input",
+      "ue_test_world",
+      "ue_test_graphics",
+      "ue_test_pipeline",
+      "ue_test_physics",
+      "ue_test_animation",
+      "ue_test_animation_bridge",
+      "ue_test_animation_timeline",
+      "ue_test_animation_motion_intelligence",
+      "ue_test_animation_graph",
+      "ue_test_scene",
+      "ue_test_resources",
+      "ue_test_editor",
+      "example_demo",
+      "example_cartoon_ball",
+      "example_tail_chain",
+      "example_flock",
+      "example_viewport",
+      "example_scene_viewer",
+      "example_pipeline_demo",
+      "example_character_sim",
+      "demo_bouncing_ball",
+      "demo_character",
+      "demo_ik_walk",
+      "demo_physics_playground",
+      "demo_multi_actor",
+      "demo_hdr_grading",
+      "demo_scene_roundtrip",
+      "demo_headless_sim",
+      "demo_editor",
+      "check_bouncing_ball_gif",
+      "check_character_gif",
+      "check_ik_walk_gif",
+      "check_multi_actor_gif",
+      "check_physics_png",
+      "check_hdr_png",
+      "check_editor_png",
+      "check_roundtrip_scene",
+      "check_editor_scene",
+      "scene_viewport",
+      "scene_character",
+      "scene_ball",
+      "scene_walker",
+      "scene_multi"
+    ],
     "failed": [],
     "not_run": [
-      "Full acceptance matrix pending CI execution"
+      "Full subsystem acceptance matrix beyond the tests listed above remains incomplete; see remaining_blockers."
     ]
   },
   "browser": {
-    "status": "NOT_RUN",
+    "status": "PASS",
     "command": "cd web && npm install --no-audit --no-fund && npm test && npm run build",
-    "exit_code": null
+    "exit_code": 0,
+    "passed": [
+      "accepts a valid shared animation definition",
+      "rejects non-monotonic keyframe times",
+      "samples vector tracks deterministically",
+      "rejects duplicate target/property tracks",
+      "rejects invalid loop, property, and interpolation identifiers",
+      "JSON interchange round-trips without changing the validated document"
+    ],
+    "failed": [],
+    "test_count": 6,
+    "production_build": "PASS"
   },
   "static_analysis": {
     "status": "NOT_RUN",
-    "details": "No standalone static analyzer has been executed; compiler warnings are enabled as errors in the native CI build."
+    "details": "No standalone clang-tidy/cppcheck/static-analyzer run. Native compile used UE_WERROR=ON."
   },
   "sanitizers": {
     "status": "NOT_RUN",
+    "execution_state": "IN_PROGRESS",
+    "workflow_run_id": 50583342923,
     "command": "cmake -S . -B build-asan -DUE_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=Debug && cmake --build build-asan --parallel 2 && ctest --test-dir build-asan --output-on-failure",
     "exit_code": null
   },
-  "benchmark_artifacts": [],
+  "benchmark_artifacts": [
+    {
+      "workflow_run_id": 50583342923,
+      "artifact_id": 17348820516,
+      "url": "https://github.com/ljrseals-dev/game-engine-files/actions/runs/50583342923/artifacts/17348820516",
+      "sha256": "7120e2f97ccfce839530c673d0fe556480d225f1931c07cd498f6d5e5661eeed",
+      "runner": "GitHub Actions ubuntu-26.04",
+      "compiler": "GNU 15.2.0",
+      "configuration": "default CMake build",
+      "measurements": [
+        {
+          "workload": "physics",
+          "details": "1001 bodies, 120 steps",
+          "measurement": "211.6 ms total; 1.763 ms/step"
+        },
+        {
+          "workload": "world",
+          "details": "multi.scene, 3000 fixed steps",
+          "measurement": "164.6 ms total; 0.0549 ms/step"
+        },
+        {
+          "workload": "canvas",
+          "details": "640x360 scene render x100",
+          "measurement": "695.3 ms total; 6.95 ms/frame"
+        },
+        {
+          "workload": "software_renderer",
+          "details": "500 circles x50 frames at 640x360",
+          "measurement": "260.7 ms total; 5.21 ms/frame"
+        },
+        {
+          "workload": "hdr_pipeline",
+          "details": "bloom+ACES+grade, 640x360 x10",
+          "measurement": "729.1 ms total; 72.91 ms/frame"
+        }
+      ]
+    }
+  ],
   "remaining_blockers": [
     "Full milestone acceptance matrix is not implemented or verified by this incremental change.",
     "Exact-head native, browser, sanitizer and benchmark CI results are pending."
   ],
-  "acceptance_status": "INSUFFICIENT_EVIDENCE"
+  "acceptance_status": "INSUFFICIENT_EVIDENCE",
+  "tested_commit": "385d08b5cd54e78088b80336e327e9993e8a3052",
+  "pull_request_head_commit": "6cb20188dbf133cbc214917b3450e07d86352210",
+  "ci": {
+    "workflow": "Unrealistic Engine UE-02 to UE-05",
+    "pull_request_run_id": 50583342923,
+    "animation_integration_run_id": 50583342961,
+    "runner": "GitHub Actions ubuntu-26.04",
+    "os": "Ubuntu 26.04.1",
+    "compiler": "GNU 15.2.0"
+  }
 }

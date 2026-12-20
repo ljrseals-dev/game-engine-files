@@ -42,23 +42,42 @@ PR #9 and PR #10 remain open and unmodified. Their code has not been wholesale m
 
 ## Machine validation
 
-The new `.github/workflows/ue-milestones.yml` runs:
+The PR head was machine-tested by GitHub Actions. The PR merge ref tested was `385d08b5cd54e78088b80336e327e9993e8a3052`, containing branch head `6cb20188dbf133cbc214917b3450e07d86352210`.
 
-- Native C++17 configure/build with `UE_WERROR=ON` and CTest.
-- AddressSanitizer + UndefinedBehaviorSanitizer build and CTest.
-- Browser contract tests and production build using the existing npm dependency declarations.
-- The existing `ue_bench` workload, with output uploaded as a workflow artifact.
+- UE milestone workflow PR run: `50583342923`.
+- Existing animation integration PR run: `50583342961`.
+- Runner: GitHub Actions `ubuntu-26.04`, Ubuntu 26.04.1.
+- Compiler: GNU 15.2.0.
+- Native configure/build with `UE_WERROR=ON`: PASS, exit 0.
+- CTest: PASS, 49/49, exit 0 (20.32 seconds).
+- Browser contract suite: PASS, 6/6, exit 0.
+- Browser production build (Vite 6.0.7): PASS.
+- Benchmark workload: PASS; artifact `17348820516` (SHA-256 `7120e2f97ccfce839530c673d0fe556480d225f1931c07cd498f6d5e5661eeed`).
+- ASan/UBSan build completed; sanitizer CTest was still running when this evidence snapshot was written. It remains NOT_RUN for acceptance purposes until its job completes.
+- Standalone static analysis: NOT_RUN.
 
-Per-milestone machine-readable records are in `docs/validation/UE-02.json` through `UE-05.json`. They intentionally remain `NOT_RUN` / `INSUFFICIENT_EVIDENCE` until exact-head CI reports are inspected. A workflow definition is not evidence that a workflow passed.
+### Benchmark measurements
+
+| Workload | Machine result |
+|---|---:|
+| Physics, 1,001 bodies / 120 steps | 1.763 ms/step |
+| World, 3,000 fixed steps | 0.0549 ms/step |
+| Canvas, 640x360 | 6.95 ms/frame |
+| Software renderer, 500 circles / 50 frames | 5.21 ms/frame |
+| HDR pipeline, 640x360 | 72.91 ms/frame |
+
+These are single-run CI measurements on the recorded runner and compiler, not comparative performance claims. Full command output is retained in the Actions run and benchmark artifact.
+
+Per-milestone records in `docs/validation/UE-02.json` through `UE-05.json` contain the exact tested commit, branch, compiler, commands, exit codes, test names, outstanding checks, sanitizer state and benchmark artifact metadata. The overall milestone dispositions remain INSUFFICIENT_EVIDENCE because the implementation scope is incremental and the full requested subsystem acceptance criteria are not complete.
 
 ## Remaining work
 
-1. Inspect exact-head CI results and repair any regression before acceptance.
+1. Inspect exact-head sanitizer CTest and record its final result.
 2. Expand UE-02 acceptance around hierarchy and serialization edge cases.
 3. Implement and test the missing renderer capabilities rather than inferring them from existing 2D/HDR code.
 4. Add raycast/contact and performance coverage; evaluate CCD and angular dynamics as separate increments.
 5. Complete native/browser schema parity and animation graph/skeletal runtime acceptance.
-6. Record actual benchmark machine/compiler/configuration and retain CI artifacts.
+6. Record any further benchmark improvements with the same machine/compiler/configuration and retain CI artifacts.
 7. Keep the pull request draft until all required checks are green and all remaining acceptance criteria have evidence.
 
-**Final project disposition: INSUFFICIENT_EVIDENCE.** This branch contains real, scoped implementation and regression tests, but it does not yet complete all four milestones.
+**Final project disposition: INSUFFICIENT_EVIDENCE.** The exact PR merge ref passed the standard native and browser suites, but this branch does not yet complete all four milestones.
