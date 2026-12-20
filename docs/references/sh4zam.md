@@ -222,7 +222,17 @@ SH4ZAM is a credible, actively maintained external reference with a C API, SH-4-
 
 No claim is made that SH-4 acceleration works in Unrealistic Engine, that it is faster for this engine's workloads, or that physical Dreamcast hardware has been tested.
 
-## 9. Upstream resources
+## 9. Related Unrealistic Engine references
+
+- [Engine architecture and feature matrix](../ARCHITECTURE.md) — module boundaries, renderer status, C++17 baseline and platform research status.
+- [Animation timeline documentation](../ANIMATION_TIMELINE.md) — existing native animation editing model; SH4ZAM must not replace it.
+- [Procedural math types](../../include/pa/math.hpp) — Vec3, Quat, dot/cross, normalization, NLerp and Slerp.
+- [Core math types](../../include/core/math.hpp) — Vec2, 2D affine Mat3, numeric helpers and deterministic RNG.
+- [World and Transform](../../include/eng/core.hpp) — Actor transform composition and World/Actor/Component runtime.
+- [Renderer and graphics architecture](../ARCHITECTURE.md#status-vocabulary) — software renderer is implemented; GPU backend is interface-only.
+- [KallistiOS](https://github.com/KallistiOS/KallistiOS) and [KOS ports](https://github.com/KallistiOS/kos-ports) — external Dreamcast toolchain and SH4ZAM packaging route.
+
+## 10. Upstream resources
 
 - [SH4ZAM repository](https://github.com/gyrovorbis/sh4zam)
 - [Pinned upstream revision](https://github.com/gyrovorbis/sh4zam/tree/d4b531899a69e0c43ff42e242d4dcd5735c795b8)
