@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "repository": "ljrseals-dev/game-engine-files",
+  "branch": "feat/unrealistic-engine-ue02-ue05-r2",
+  "source_commit": "937c4af0c36702ad934094db50a8ada176dfecf6",
+  "tested_commit": null,
+  "environment": {
+    "compiler": null,
+    "compiler_version": null,
+    "operating_system": null
+  },
+  "build": {
+    "status": "NOT_RUN",
+    "command": "cmake -S . -B build -DUE_WERROR=ON && cmake --build build --parallel 2",
+    "exit_code": null
+  },
+  "tests": {
+    "status": "NOT_RUN",
+    "command": "ctest --test-dir build --output-on-failure",
+    "exit_code": null,
+    "passed": [],
+    "failed": [],
+    "not_run": [
+      "Exact R2-head CTest has not completed."
+    ]
+  },
+  "static_analysis": {
+    "status": "NOT_RUN",
+    "tool": null,
+    "exit_code": null
+  },
+  "sanitizers": {
+    "status": "NOT_RUN",
+    "command": "cmake -S . -B build-asan -DUE_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=Debug && cmake --build build-asan --parallel 2 && ctest --test-dir build-asan --output-on-failure",
+    "exit_code": null
+  },
+  "benchmarks": {
+    "status": "NOT_RUN",
+    "artifacts": []
+  },
+  "acceptance_status": "INSUFFICIENT_EVIDENCE",
+  "milestone": "UE-02-R2",
+  "subsystem": "Core architecture",
+  "remaining_blockers": [
+    "Actor/component detach API and explicit lifecycle contracts remain incomplete.",
+    "World-to-local transform conversion and comprehensive serialization identity validation remain incomplete.",
+    "Deep hierarchy and destruction regressions have been authored but not executed on R2 head."
+  ]
+}
