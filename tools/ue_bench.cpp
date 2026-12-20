@@ -14,12 +14,15 @@
 #include <numeric>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "eng/scene.hpp"
 #include "graphics/renderer.hpp"
 #include "physics/physics_world.hpp"
 #include "pipeline/hdr.hpp"
+#include "runtime/application.hpp"
+#include "scene/scene.hpp"
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -91,6 +94,7 @@ void SelfTestStatistics() {
 struct Options {
     int warmup = 2;
     int repetitions = 15;
+    std::string scenes_dir = std::string(UE_SOURCE_DIR) + "/scenes";
     std::string json_path = "ue-perf-baseline.json";
     std::string markdown_path = "ue-perf-baseline.md";
 };
@@ -106,6 +110,7 @@ int ParsePositive(const char* value, const char* option, bool allow_zero) {
 
 Options ParseOptions(int argc, char** argv) {
     Options options;
+    bool scene_dir_set = false;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "--warmup" && i + 1 < argc)
@@ -116,9 +121,15 @@ Options ParseOptions(int argc, char** argv) {
             options.json_path = argv[++i];
         else if (arg == "--markdown" && i + 1 < argc)
             options.markdown_path = argv[++i];
-        else if (arg == "--help") {
-            std::cout << "ue_bench [--warmup N] [--repetitions N] [--json PATH] [--markdown PATH]\n";
+        else if (arg == "--scene-dir" && i + 1 < argc) {
+            options.scenes_dir = argv[++i];
+            scene_dir_set = true;
+        } else if (arg == "--help") {
+            std::cout << "ue_bench [SCENES_DIR] [--warmup N] [--repetitions N] [--json PATH] [--markdown PATH]\n";
             std::exit(0);
+        } else if (!arg.empty() && arg[0] != '-' && !scene_dir_set) {
+            options.scenes_dir = arg;
+            scene_dir_set = true;
         } else {
             throw std::runtime_error("unknown or incomplete argument: " + arg);
         }
@@ -129,6 +140,31 @@ Options ParseOptions(int argc, char** argv) {
 std::vector<Summary> RunBenchmarks(const Options& options) {
     using namespace ue;
     std::vector<Summary> results;
+
+    results.push_back(Measure("world_multi_scene_3000_fixed_steps", [&options] {
+        auto host = std::make_shared<runtime::HeadlessHost>();
+        host->Init();
+        auto loader = std::make_shared<eng::SceneLoader>();
+        auto desc = std::make_shared<eng::SceneDesc>();
+        const auto status = scene::LoadFile(host->GetEngine().GetWorld(), *loader,
+                                             options.scenes_dir + "/multi.scene", *desc);
+        if (!status) throw std::runtime_error(status.ToString());
+        return [host] { host->RunSteps(3000); };
+    }, options.warmup, options.repetitions));
+
+    results.push_back(Measure("canvas_multi_scene_640x360_100_frames", [&options] {
+        auto host = std::make_shared<runtime::HeadlessHost>();
+        host->Init();
+        auto loader = std::make_shared<eng::SceneLoader>();
+        auto desc = std::make_shared<eng::SceneDesc>();
+        const auto status = scene::LoadFile(host->GetEngine().GetWorld(), *loader,
+                                             options.scenes_dir + "/multi.scene", *desc);
+        if (!status) throw std::runtime_error(status.ToString());
+        auto canvas = std::make_shared<eng::Canvas>(640, 360);
+        return [host, desc, canvas] {
+            for (int frame = 0; frame < 100; ++frame) host->RenderTo(*canvas, desc->views);
+        };
+    }, options.warmup, options.repetitions));
 
     results.push_back(Measure("physics_1001_bodies_120_steps", [] {
         auto world = std::make_shared<physics::PhysicsWorld>();
@@ -180,8 +216,8 @@ std::vector<Summary> RunBenchmarks(const Options& options) {
         renderer->BeginFrame();
         for (int y = 0; y < 360; y += 8) {
             for (int x = 0; x < 640; x += 8) {
-                renderer->DrawRect(0, {static_cast<float>(x), static_cast<float>(y)},
-                    {static_cast<float>(x + 8), static_cast<float>(y + 8)},
+                renderer->DrawScreenRect(0, static_cast<float>(x), static_cast<float>(y),
+                    static_cast<float>(x + 8), static_cast<float>(y + 8),
                     graphics::Material::Opaque((x % 256) / 255.0f,
                                                (y % 256) / 255.0f, 0.35f));
             }
@@ -241,6 +277,7 @@ void WriteMarkdown(const std::string& path, const Options& options,
     out << "# UE-PERF-01 Baseline Benchmark\n\n"
         << "- Mode: baseline (existing implementation)\n"
         << "- Clock: std::chrono::steady_clock\n"
+        << "- Scene directory: " << options.scenes_dir << "\n"
         << "- Warm-up iterations: " << options.warmup << "\n"
         << "- Measured repetitions: " << options.repetitions << "\n"
         << "- Runtime: C++17\n"
