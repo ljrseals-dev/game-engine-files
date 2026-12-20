@@ -98,7 +98,7 @@ public:
             Node& n=nodes_[i-1];
             n.bounds=Bounds3{};
             if(n.Leaf()) {
-                for(std::size_t j=0;j<n.count;++j) n.bounds.Expand(TriangleBounds(triangles_[order_[n.first+j]]));
+                for(std::size_t j=0;j<n.count;++j) n.bounds.Include(TriangleBounds(triangles_[order_[n.first+j]]));
             } else {
                 n.bounds.Include(nodes_[n.left].bounds);
                 n.bounds.Include(nodes_[n.right].bounds);
@@ -232,7 +232,7 @@ private:
         Bounds3 bounds,centroids;
         for(std::size_t i=begin;i<end;++i) {
             const Triangle& t=triangles_[order_[i]];
-            bounds.Expand(TriangleBounds(t));centroids.Expand(Centroid(t));
+            bounds.Include(TriangleBounds(t));centroids.Expand(Centroid(t));
         }
         const std::size_t count=end-begin;
         auto make_leaf=[&](){nodes_[index].bounds=bounds;nodes_[index].first=begin;nodes_[index].count=count;++stats_.leaves;return index;};
@@ -249,12 +249,12 @@ private:
                 for(std::size_t i=begin;i<end;++i) {
                     const float c=Component(Centroid(triangles_[order_[i]]),axis);
                     const std::size_t b=std::min(kBucketCount-1,static_cast<std::size_t>((c-cmin)/extent*kBucketCount));
-                    ++buckets[b].count;buckets[b].bounds.Expand(TriangleBounds(triangles_[order_[i]]));
+                    ++buckets[b].count;buckets[b].bounds.Include(TriangleBounds(triangles_[order_[i]]));
                 }
                 for(std::size_t split=0;split+1<kBucketCount;++split) {
                     Bucket left,right;
-                    for(std::size_t b=0;b<=split;++b){left.count+=buckets[b].count;left.bounds.Expand(buckets[b].bounds);}
-                    for(std::size_t b=split+1;b<kBucketCount;++b){right.count+=buckets[b].count;right.bounds.Expand(buckets[b].bounds);}
+                    for(std::size_t b=0;b<=split;++b){left.count+=buckets[b].count;left.bounds.Include(buckets[b].bounds);}
+                    for(std::size_t b=split+1;b<kBucketCount;++b){right.count+=buckets[b].count;right.bounds.Include(buckets[b].bounds);}
                     if(!left.count||!right.count) continue;
                     const float cost=1.0f+(BucketCost(left)+BucketCost(right))/parent_area;
                     if(cost<best_cost){best_cost=cost;best_axis=axis;best_split=static_cast<int>(split);}
