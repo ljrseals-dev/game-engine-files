@@ -8,17 +8,11 @@
 #include <limits>
 #include <numeric>
 #include <vector>
+#include "core/math.hpp"
 
 namespace ue::graphics::accel {
 
-struct Vec3 {
-    float x = 0, y = 0, z = 0;
-    Vec3 operator+(const Vec3& b) const { return {x+b.x,y+b.y,z+b.z}; }
-    Vec3 operator-(const Vec3& b) const { return {x-b.x,y-b.y,z-b.z}; }
-    Vec3 operator*(float s) const { return {x*s,y*s,z*s}; }
-    float Dot(const Vec3& b) const { return x*b.x+y*b.y+z*b.z; }
-    Vec3 Cross(const Vec3& b) const { return {y*b.z-z*b.y,z*b.x-x*b.z,x*b.y-y*b.x}; }
-};
+using Vec3 = ue::core::Vec3;
 
 inline bool Finite(Vec3 v) { return std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z); }
 
