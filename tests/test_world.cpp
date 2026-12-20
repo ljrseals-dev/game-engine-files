@@ -175,7 +175,8 @@ int main() {
         w.Step();
         CHECK(w.ActorCount() == 0);
         CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:tick")) == g_log.end());
-        CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:begin")) == g_log.end());
+        CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:begin")) != g_log.end());
+        CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:end")) != g_log.end());
     }
     // An actor destroyed before its first step never enters the component lifecycle.
     {
