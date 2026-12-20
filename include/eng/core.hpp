@@ -152,8 +152,8 @@ public:
     }
 
     // ---- hierarchy (grouping + cascade destroy + world transform query) ----
-    // Built-in components treat Actor::transform as the world transform; the parent link provides grouping,
-    // cascade destruction and WorldTransform() for tools. Returns false on unknown ids, self-parenting or cycles.
+    // Actor::transform stores a local transform. WorldTransform() composes it with every ancestor.
+    // Returns false on unknown ids, self-parenting or cycles.
     bool SetParent(ActorId child, ActorId parent) {
         Actor* c = FindById(child);
         if (!c) return false;
@@ -176,8 +176,8 @@ public:
     // Local transform composed with all ancestors (scale * rotate * translate).
     Transform WorldTransform(const Actor& a) const {
         Transform t = a.transform;
-        int guard = 0;
-        for (ActorId p = a.parent_; p != kInvalidActor && guard < 1024; ++guard) {
+        // SetParent() enforces an acyclic graph, so valid deep hierarchies have no arbitrary depth limit.
+        for (ActorId p = a.parent_; p != kInvalidActor;) {
             const Actor* pa_ = FindById(p);
             if (!pa_) break;
             const Transform& pt = pa_->transform;
@@ -206,13 +206,15 @@ public:
         if (ticking_) return;
         ticking_ = true;
         struct Reset { bool& f; ~Reset() { f = false; } } reset{ticking_};  // exception safety: never stay "stepping"
-        for (size_t i = 0; i < actors_.size(); ++i) BeginAll(*actors_[i]);
+        for (size_t i = 0; i < actors_.size(); ++i)
+            if (!actors_[i]->pendingKill_) BeginAll(*actors_[i]);
         for (int g = 0; g < kTickGroupCount; ++g)
             for (size_t i = 0; i < actors_.size(); ++i) {
                 Actor& a = *actors_[i];
                 if (a.pendingKill_) continue;
                 for (size_t k = 0; k < a.comps_.size(); ++k) {
                     Component& c = *a.comps_[k];
+                    if (a.pendingKill_) break;  // Destroy() takes effect for the remainder of this traversal.
                     if (c.tickEnabled && c.begun_ && (int)c.tickGroup == g) c.Tick(fixedDt);
                 }
             }
@@ -224,7 +226,7 @@ public:
     // Variable-rate driver: accumulates real time, runs whole fixed steps. Returns steps run.
     // Non-finite or negative dt is ignored; a backlog beyond maxSubSteps is dropped (no spiral of death).
     int Tick(float dt) {
-        if (!(fixedDt > 0.0f) || maxSubSteps < 1) return 0;
+        if (!(fixedDt > 0.0f) || !std::isfinite(fixedDt) || maxSubSteps < 1) return 0;
         if (std::isfinite(dt) && dt > 0) acc_ += dt;
         int n = 0;
         while (acc_ >= fixedDt - 1e-6f && n < maxSubSteps) { Step(); acc_ -= fixedDt; ++n; }
@@ -257,7 +259,7 @@ public:
 
 private:
     static void BeginAll(Actor& a) {
-        for (size_t k = 0; k < a.comps_.size(); ++k) {
+        for (size_t k = 0; k < a.comps_.size() && !a.pendingKill_; ++k) {
             Component& c = *a.comps_[k];
             if (!c.begun_) { c.begun_ = true; c.BeginPlay(); }
         }

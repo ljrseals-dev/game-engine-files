@@ -54,6 +54,7 @@ public:
     // Callers guarantee 0 <= x < w and 0 <= y < h (the rasteriser clips first); this is re-checked cheaply anyway.
     bool WriteFragment(int x, int y, float z, const Material& m) {
         if (x < 0 || y < 0 || x >= w_ || y >= h_) return false;
+        if (!m.Valid() || !std::isfinite(z) || z < 0.0f || z > 1.0f) return false;
         size_t i = (size_t)y * w_ + x;
         if (m.depthTest && !(z <= depth_[i])) return false;
         float* p = &color_[i * 4];

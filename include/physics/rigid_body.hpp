@@ -19,8 +19,12 @@ struct Shape {
     static Shape Circle(float r) { Shape s; s.type = ShapeType::Circle; s.radius = r; return s; }
     static Shape Box(float hx, float hy) { Shape s; s.type = ShapeType::Box; s.half = {hx, hy}; return s; }
     bool Valid() const {
-        if (type == ShapeType::Circle) return std::isfinite(radius) && radius > 0 && radius < 1e6f;
-        return std::isfinite(half.x) && std::isfinite(half.y) && half.x > 0 && half.y > 0 && half.x < 1e6f && half.y < 1e6f;
+        switch (type) {
+            case ShapeType::Circle: return std::isfinite(radius) && radius > 0 && radius < 1e6f;
+            case ShapeType::Box: return std::isfinite(half.x) && std::isfinite(half.y) &&
+                half.x > 0 && half.y > 0 && half.x < 1e6f && half.y < 1e6f;
+        }
+        return false;
     }
     AABB Bounds(Vec2 p) const { return type == ShapeType::Circle ? AABB::FromCenter(p, {radius, radius}) : AABB::FromCenter(p, half); }
     float Area() const { return type == ShapeType::Circle ? core::kPi * radius * radius : 4 * half.x * half.y; }

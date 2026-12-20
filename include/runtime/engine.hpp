@@ -70,7 +70,7 @@ public:
     // maxCatchUpSteps). While Paused nothing is simulated and no time accumulates (no burst on Resume).
     // Returns the number of fixed steps executed (0 when not Running).
     int Update(double realDt) {
-        if (state_ != EngineState::Running) return 0;
+        if (state_ != EngineState::Running || !std::isfinite(realDt) || realDt <= 0.0) return 0;
         if (app_) { core::Status s = Guard([&] { app_->OnUpdate(*this, realDt); return core::Status::Ok(); }); if (!s) { Fail(s); return 0; } }
         int n = stepper_.Advance(realDt), done = 0;
         for (int i = 0; i < n && state_ == EngineState::Running; ++i) { if (!FixedUpdate()) break; ++done; }

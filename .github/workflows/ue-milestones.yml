@@ -1,0 +1,66 @@
+name: Unrealistic Engine UE-02 to UE-05
+
+on:
+  push:
+    branches: [feat/unrealistic-engine-ue02-ue05]
+  pull_request:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "include/**"
+      - "tests/**"
+      - "web/**"
+      - "examples/**"
+      - "scenes/**"
+      - ".github/workflows/ue-milestones.yml"
+      - "docs/validation/**"
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native C++17 build
+        run: cmake -S . -B build -DUE_WERROR=ON
+      - name: Build native engine and tests
+        run: cmake --build build --parallel 2
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+      - name: Run repeatable engine benchmarks
+        run: ./build/ue_bench | tee ue-benchmarks.txt
+      - name: Upload benchmark output
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-benchmarks
+          path: ue-benchmarks.txt
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AddressSanitizer and UBSan
+        run: cmake -S . -B build-asan -DUE_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=Debug
+      - name: Build sanitizer configuration
+        run: cmake --build build-asan --parallel 2
+      - name: Run sanitizer CTest
+        run: ctest --test-dir build-asan --output-on-failure
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser workbench dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Run browser contract tests
+        working-directory: web
+        run: npm test
+      - name: Build browser workbench
+        working-directory: web
+        run: npm run build

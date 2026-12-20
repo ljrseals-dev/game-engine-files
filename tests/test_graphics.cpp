@@ -99,6 +99,17 @@ int main() {
         CHECK_NEAR(p[0], 0.5, 1e-6); float d; fb.GetDepth(0, 0, d); CHECK(d == 1.0f);  // transparent does not write depth
         raster::FillRect(t, 0, 0, 4, 4, 0.5f, Material::Glow(1, 0, 0, 4.0f, 0.5f)); fb.GetPixel(0, 0, p); CHECK_NEAR(p[0], 2.5, 1e-6);  // HDR > 1 preserved
         Material bad = Material::Opaque(-1, 0, 0); CHECK(!bad.Valid()); Material nan = Material::Opaque(NAN, 0, 0); CHECK(!nan.Valid());
+        // The public framebuffer entry point enforces the same material/depth contract as RenderQueue.
+        fb.Clear(0.1f, 0.2f, 0.3f); float before[4]; fb.GetPixel(0, 0, before); float beforeDepth = 0; fb.GetDepth(0, 0, beforeDepth);
+        CHECK(!fb.WriteFragment(0, 0, NAN, Material::Opaque(1, 0, 0)));
+        CHECK(!fb.WriteFragment(0, 0, -0.01f, Material::Opaque(1, 0, 0)));
+        CHECK(!fb.WriteFragment(0, 0, 1.01f, Material::Opaque(1, 0, 0)));
+        CHECK(!fb.WriteFragment(0, 0, 0.5f, bad));
+        CHECK(!fb.WriteFragment(0, 0, 0.5f, nan));
+        float after[4], afterDepth = 0; fb.GetPixel(0, 0, after); fb.GetDepth(0, 0, afterDepth);
+        CHECK(after[0] == before[0] && after[1] == before[1] && after[2] == before[2] && afterDepth == beforeDepth);
+        CHECK(fb.WriteFragment(0, 0, 0.5f, Material::Opaque(0.8f, 0.7f, 0.6f)));
+
         Material a2 = Material::Transparent(1, 1, 1, 1.5f); CHECK(!a2.Valid());
     }
     // Viewport + camera

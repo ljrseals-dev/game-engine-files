@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstddef>
 #include <string>
+#include <set>
 #include <vector>
 #include "core/result.hpp"
 
@@ -48,18 +49,32 @@ inline bool Finite(const Value& v) {
 }
 
 inline core::Status Validate(const Clip& clip) {
+    std::set<std::string> trackIdentities;
     if (clip.id.empty() || clip.name.empty())
         return {core::ErrorCode::InvalidArgument, "clip id and name are required"};
     if (!std::isfinite(clip.duration) || clip.duration < 0.0 ||
         !std::isfinite(clip.frameRate) || clip.frameRate <= 0.0 || clip.frameRate > 1000.0)
         return {core::ErrorCode::OutOfRange, "clip duration or frameRate is invalid"};
     for (const auto& track : clip.tracks) {
+        if (track.property != Property::Position && track.property != Property::Rotation &&
+            track.property != Property::Scale && track.property != Property::Opacity &&
+            track.property != Property::Color && track.property != Property::Custom)
+            return {core::ErrorCode::InvalidArgument, "track property enum is invalid"};
+        if (track.type != ValueType::Scalar && track.type != ValueType::Vec3 &&
+            track.type != ValueType::Quaternion && track.type != ValueType::Color)
+            return {core::ErrorCode::InvalidArgument, "track value type enum is invalid"};
+        const std::string identity = track.target + "\x1f" + std::to_string(static_cast<int>(track.property)) + "\x1f" + track.customProperty;
+        if (!trackIdentities.insert(identity).second)
+            return {core::ErrorCode::AlreadyExists, "duplicate target/property track identifier"};
         if (track.target.empty()) return {core::ErrorCode::InvalidArgument, "track target is required"};
         if (track.property == Property::Custom && track.customProperty.empty())
             return {core::ErrorCode::InvalidArgument, "custom tracks require customProperty"};
         if (track.keyframes.empty()) return {core::ErrorCode::InvalidArgument, "tracks require at least one keyframe"};
         double previous = -1.0;
         for (const auto& key : track.keyframes) {
+            if (key.interpolation != Interpolation::Step && key.interpolation != Interpolation::Linear &&
+                key.interpolation != Interpolation::Smooth)
+                return {core::ErrorCode::InvalidArgument, "keyframe interpolation enum is invalid"};
             if (!std::isfinite(key.time) || key.time < 0.0 || key.time > clip.duration || key.time <= previous)
                 return {core::ErrorCode::OutOfRange, "keyframe times must be finite, increasing, and within clip duration"};
             if (!Finite(key.value)) return {core::ErrorCode::InvalidArgument, "keyframe values must be finite"};

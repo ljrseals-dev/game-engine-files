@@ -15,6 +15,15 @@ int main() {
     // Narrow phase
     {
         Manifold m;
+        // Narrow-phase entry points reject malformed geometry before arithmetic can create NaNs.
+        CHECK(!CircleCircle({0, 0}, -1, {0, 0}, 1, m));
+        CHECK(!CircleCircle({NAN, 0}, 1, {0, 0}, 1, m));
+        CHECK(!BoxBox({0, 0}, {-1, 1}, {0, 0}, {1, 1}, m));
+        CHECK(!BoxBox({0, 0}, {1, 1}, {INFINITY, 0}, {1, 1}, m));
+        CHECK(!CircleBox({0, 0}, 0, {0, 0}, {1, 1}, m));
+        CHECK(!CircleBox({0, 0}, 1, {0, 0}, {NAN, 1}, m));
+        CHECK(!Collide(Shape::Circle(-1), {0, 0}, Shape::Box(1, 1), {0, 0}, m));
+        CHECK(!Collide(Shape::Circle(1), {NAN, 0}, Shape::Circle(1), {0, 0}, m));
         CHECK(CircleCircle({0, 0}, 1, {1.5f, 0}, 1, m) && std::fabs(m.penetration - 0.5f) < 1e-6f && m.normal.x == 1);
         CHECK(!CircleCircle({0, 0}, 1, {2, 0}, 1, m) && !CircleCircle({0, 0}, 1, {3, 0}, 1, m));  // touching exactly: no contact
         CHECK(CircleCircle({0, 0}, 1, {0, 0}, 1, m) && m.normal.y == 1 && m.penetration == 2);   // coincident centres, deterministic normal
@@ -33,6 +42,30 @@ int main() {
         CHECK(Shape::Circle(1).Valid() && !Shape::Circle(0).Valid() && !Shape::Circle(NAN).Valid() && !Shape::Box(1, -1).Valid() && !Shape::Box(INFINITY, 1).Valid());
         CHECK(Shape::Box(1, 2).Area() == 8 && std::fabs(Shape::Circle(1).Area() - 3.14159f) < 1e-4f);
     }
+    // Ray queries use world-space distances, handle inside origins, and reject malformed input.
+    {
+        RayHit2 hit;
+        CHECK(RayAABB({{-3, 0}, {10, 0}}, {{-1, -1}, {1, 1}}, hit));
+        CHECK_NEAR(hit.distance, 2.0f, 1e-6f);
+        CHECK_NEAR(hit.point.x, -1.0f, 1e-6f);
+        CHECK(hit.normal.x == -1.0f && hit.normal.y == 0.0f);
+        CHECK(RayAABB({{0, 0}, {0, 1}}, {{-1, -1}, {1, 1}}, hit));
+        CHECK(hit.distance == 0.0f);
+        CHECK(!RayAABB({{-3, 2}, {1, 0}}, {{-1, -1}, {1, 1}}, hit));
+        CHECK(!RayAABB({{-3, 0}, {0, 0}}, {{-1, -1}, {1, 1}}, hit));
+        CHECK(!RayAABB({{-3, 0}, {1, 0}}, {{NAN, -1}, {1, 1}}, hit));
+        CHECK(!RayAABB({{-3, 0}, {1, 0}}, {{-1, -1}, {1, 1}}, hit, 1.0f));
+        CHECK(RayCircle({{-3, 0}, {5, 0}}, {0, 0}, 1.0f, hit));
+        CHECK_NEAR(hit.distance, 2.0f, 1e-6f);
+        CHECK_NEAR(hit.point.x, -1.0f, 1e-6f);
+        CHECK(hit.normal.x == -1.0f);
+        CHECK(RayCircle({{0, 0}, {1, 0}}, {0, 0}, 1.0f, hit) && hit.distance == 0.0f);
+        CHECK(!RayCircle({{-3, 2}, {1, 0}}, {0, 0}, 1.0f, hit));
+        CHECK(!RayCircle({{-3, 0}, {0, 0}}, {0, 0}, 1.0f, hit));
+        CHECK(!RayCircle({{-3, 0}, {1, 0}}, {0, 0}, -1.0f, hit));
+        Shape invalid; invalid.type = static_cast<ShapeType>(255);
+        CHECK(!invalid.Valid());
+    }
     // Spatial hash: equals brute force, deterministic, handles huge boxes and junk
     {
         std::mt19937 rng(5); std::uniform_real_distribution<float> U(-30, 30), S(0.2f, 2.5f);
@@ -44,6 +77,7 @@ int main() {
         CHECK(pairs == brute && !pairs.empty());
         auto q = h.Query({{-1, -1}, {1, 1}}); bool ok = std::is_sorted(q.begin(), q.end()); for (auto id : q) ok = ok && boxes[id].Overlaps({{-1, -1}, {1, 1}}); CHECK(ok);
         CHECK(!h.Insert(9, {{NAN, 0}, {1, 1}}) && !h.Insert(9, {{1, 1}, {0, 0}}) && h.Size() == 301 && h.Query({{NAN, 0}, {1, 1}}).empty());
+        CHECK(!h.Insert(0, boxes[0]) && h.Size() == 301);  // IDs are unique object identities
         h.SetCellSize(-5); CHECK(h.CellSize() == 2.0f && h.Size() == 0); h.Clear();
         SpatialHash far(1.0f); far.Insert(1, {{1e30f, 1e30f}, {1e30f, 1e30f}}); far.Insert(2, {{-1e30f, 0}, {-1e30f, 0}}); CHECK(far.Pairs().empty());
     }
