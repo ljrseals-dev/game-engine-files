@@ -9,6 +9,8 @@
 
 namespace ue::graphics {
 
+namespace three_d { class SoftwareRenderer3D; }
+
 class Framebuffer {
 public:
     Framebuffer() = default;
@@ -55,17 +57,7 @@ public:
     bool WriteFragment(int x, int y, float z, const Material& m) {
         if (x < 0 || y < 0 || x >= w_ || y >= h_) return false;
         if (!m.Valid() || !std::isfinite(z) || z < 0.0f || z > 1.0f) return false;
-        size_t i = (size_t)y * w_ + x;
-        if (m.depthTest && !(z <= depth_[i])) return false;
-        float* p = &color_[i * 4];
-        const float sr = m.r * m.intensity, sg = m.g * m.intensity, sb = m.b * m.intensity;
-        switch (m.blend) {
-            case BlendMode::Opaque: p[0] = sr; p[1] = sg; p[2] = sb; p[3] = 1.0f; break;
-            case BlendMode::Alpha: p[0] = p[0] + (sr - p[0]) * m.alpha; p[1] = p[1] + (sg - p[1]) * m.alpha; p[2] = p[2] + (sb - p[2]) * m.alpha; p[3] = p[3] + (1.0f - p[3]) * m.alpha; break;
-            case BlendMode::Additive: p[0] += sr * m.alpha; p[1] += sg * m.alpha; p[2] += sb * m.alpha; break;
-        }
-        if (m.depthWrite && m.depthTest) depth_[i] = z;
-        return true;
+        return WriteFragmentUnchecked(x,y,z,m);
     }
 
     // Copies the colour buffer into an HdrImage (for the post-process pipeline).
@@ -75,6 +67,21 @@ public:
     }
 
 private:
+    friend class three_d::SoftwareRenderer3D;
+    // Internal hot path: the friend renderer validates material and clips coordinates/depth once.
+    bool WriteFragmentUnchecked(int x,int y,float z,const Material& m) {
+        const size_t i=(size_t)y*(size_t)w_+(size_t)x;
+        if(m.depthTest&&!(z<=depth_[i])) return false;
+        float* p=&color_[i*4];
+        const float sr=m.r*m.intensity,sg=m.g*m.intensity,sb=m.b*m.intensity;
+        switch(m.blend) {
+            case BlendMode::Opaque:p[0]=sr;p[1]=sg;p[2]=sb;p[3]=1.0f;break;
+            case BlendMode::Alpha:p[0]=p[0]+(sr-p[0])*m.alpha;p[1]=p[1]+(sg-p[1])*m.alpha;p[2]=p[2]+(sb-p[2])*m.alpha;p[3]=p[3]+(1.0f-p[3])*m.alpha;break;
+            case BlendMode::Additive:p[0]+=sr*m.alpha;p[1]+=sg*m.alpha;p[2]+=sb*m.alpha;break;
+        }
+        if(m.depthWrite&&m.depthTest) depth_[i]=z;
+        return true;
+    }
     int w_ = 0, h_ = 0;
     std::vector<float> color_, depth_;
 };

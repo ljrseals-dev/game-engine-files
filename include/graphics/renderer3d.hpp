@@ -163,8 +163,10 @@ struct Material3D {
     const Texture2D* texture=nullptr;
     bool Valid() const {
         auto nonnegative=[](Vec3 v){return Finite(v)&&v.x>=0&&v.y>=0&&v.z>=0;};
+        const float lightLengthSq=lightDirection.LengthSq();
+        const bool blendValid=blend==BlendMode::Opaque||blend==BlendMode::Alpha||blend==BlendMode::Additive;
         return nonnegative(baseColor)&&nonnegative(ambientColor)&&nonnegative(lightColor)&&Finite(lightDirection)&&
-               lightDirection.LengthSq()>1e-10f&&std::isfinite(diffuseStrength)&&diffuseStrength>=0&&
+               std::isfinite(lightLengthSq)&&lightLengthSq>1e-10f&&blendValid&&std::isfinite(diffuseStrength)&&diffuseStrength>=0&&
                std::isfinite(intensity)&&intensity>=0&&std::isfinite(alpha)&&alpha>=0&&alpha<=1&&
                (!texture||texture->Valid());
     }
@@ -347,7 +349,8 @@ private:
             fragment.r=rgb.x; fragment.g=rgb.y; fragment.b=rgb.z; fragment.intensity=material.intensity;
             fragment.alpha=material.alpha*tex.w; fragment.blend=material.blend;
             fragment.depthTest=material.depthTest; fragment.depthWrite=material.depthWrite;
-            if(target_.WriteFragment(x,y,depth,fragment)) { ++stats.shadedFragments; wrote=true; }
+            if(!Finite(rgb)||rgb.x<0||rgb.y<0||rgb.z<0||!std::isfinite(fragment.alpha)) continue;
+            if(target_.WriteFragmentUnchecked(x,y,depth,fragment)) { ++stats.shadedFragments; wrote=true; }
             (void)world; // world position remains perspective-correct and available for future view-dependent shading.
         }
         return wrote;
