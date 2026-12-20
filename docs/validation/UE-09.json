@@ -1,0 +1,24 @@
+{
+  "milestone": "UE-09",
+  "branch": "feat/unrealistic-engine-ue-roadmap-ue01",
+  "build": {
+    "status": "NOT_RUN",
+    "exit_code": null
+  },
+  "tests": {
+    "status": "NOT_RUN",
+    "exit_code": null,
+    "passed": null,
+    "failed": null
+  },
+  "static_analysis": {
+    "status": "NOT_RUN"
+  },
+  "sanitizers": {
+    "status": "NOT_RUN"
+  },
+  "acceptance_decision": "NOT_RUN",
+  "blockers": [
+    "Milestone not yet executed; no machine evidence recorded."
+  ]
+}
