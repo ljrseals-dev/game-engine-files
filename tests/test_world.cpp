@@ -196,6 +196,44 @@ int main() {
         // destroying only a leaf keeps the rest
         World v; Actor& p = v.Spawn("p"); Actor& c = v.Spawn("c"); v.SetParent(c.Id(), p.Id()); c.Destroy(); v.Step(); CHECK(v.ActorCount() == 1);
     }
+    // Reparenting can preserve world-space position, rotation and scale across hierarchy changes.
+    {
+        World w;
+        Actor& oldParent = w.Spawn("old-parent", {4, -2, 1});
+        oldParent.transform.rotation = pa::Quat::FromAxisAngle({0, 0, 1}, 0.35f);
+        oldParent.transform.scale = {2, 2, 2};
+        Actor& newParent = w.Spawn("new-parent", {-3, 5, 0});
+        newParent.transform.rotation = pa::Quat::FromAxisAngle({0, 0, 1}, -0.6f);
+        newParent.transform.scale = {0.5f, 0.5f, 0.5f};
+        Actor& child = w.Spawn("preserved-child", {1, 2, 3});
+        child.transform.rotation = pa::Quat::FromAxisAngle({0, 1, 0}, 0.2f);
+        child.transform.scale = {1.5f, 0.75f, 2.0f};
+        CHECK(w.SetParent(child.Id(), oldParent.Id()));
+        const Transform before = w.WorldTransform(child);
+        CHECK(w.SetParentKeepWorld(child.Id(), newParent.Id()));
+        const Transform after = w.WorldTransform(child);
+        CHECK(child.Parent() == newParent.Id());
+        CHECK((after.position - before.position).Length() < 1e-4f);
+        CHECK((after.scale - before.scale).Length() < 1e-4f);
+        CHECK(std::fabs(std::fabs(after.rotation.Dot(before.rotation)) - 1.0f) < 1e-4f);
+        CHECK(w.SetParentKeepWorld(child.Id(), kInvalidActor));
+        const Transform detached = w.WorldTransform(child);
+        CHECK(child.Parent() == kInvalidActor);
+        CHECK((detached.position - before.position).Length() < 1e-4f);
+        CHECK((detached.scale - before.scale).Length() < 1e-4f);
+        CHECK(std::fabs(std::fabs(detached.rotation.Dot(before.rotation)) - 1.0f) < 1e-4f);
+
+        Actor& singular = w.Spawn("singular-parent");
+        singular.transform.scale = {1, 0, 1};
+        const ActorId originalParent = child.Parent();
+        const Transform originalLocal = child.transform;
+        CHECK(!w.SetParentKeepWorld(child.Id(), singular.Id()));
+        CHECK(child.Parent() == originalParent);
+        CHECK((child.transform.position - originalLocal.position).Length() == 0.0f);
+        CHECK(!w.SetParentKeepWorld(child.Id(), 999999));
+        CHECK(!w.SetParentKeepWorld(child.Id(), child.Id()));
+    }
+
     // Destroy() from a component callback stops later components on that same actor immediately.
     {
         g_log.clear();
