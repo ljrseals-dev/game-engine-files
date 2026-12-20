@@ -30,7 +30,7 @@ if(UE_BUILD_TESTS)
   file(MAKE_DIRECTORY "${UE_OUT}")
 
   # ---- unit / integration tests (each is one executable; exit code != 0 on any failed check)
-  set(UE_TESTS test_main test_edge test_engine test_core test_runtime test_input test_world test_graphics
+  set(UE_TESTS test_main test_edge test_engine test_core test_runtime test_input test_world test_graphics test_renderer3d
                test_pipeline test_physics test_animation test_animation_bridge test_animation_timeline test_animation_motion_intelligence test_animation_graph test_animation_graph_runtime test_animation_skeletal_runtime test_scene test_resources test_editor)
   foreach(t ${UE_TESTS})
     add_executable(ue_${t} tests/${t}.cpp)
@@ -68,6 +68,12 @@ if(UE_BUILD_TESTS)
     target_include_directories(ue_demo_${d} PRIVATE examples)
     add_test(NAME demo_${d} COMMAND ue_demo_${d} ${UE_OUT})
   endforeach()
+  # ---- deterministic 3D software-renderer demonstration and independent PNG verification
+  add_executable(ue_demo_renderer3d examples/demo_renderer3d.cpp)
+  ue_target_flags(ue_demo_renderer3d)
+  add_test(NAME demo_renderer3d COMMAND ue_demo_renderer3d ${UE_OUT})
+  add_test(NAME check_renderer3d_png COMMAND ue_inspect png ${UE_OUT}/demo_renderer3d.png 320 240)
+  set_tests_properties(check_renderer3d_png PROPERTIES DEPENDS demo_renderer3d)
   add_test(NAME check_bouncing_ball_gif COMMAND ue_inspect gif ${UE_OUT}/demo_bouncing_ball.gif 90)
   add_test(NAME check_character_gif COMMAND ue_inspect gif ${UE_OUT}/demo_character.gif 120)
   add_test(NAME check_ik_walk_gif COMMAND ue_inspect gif ${UE_OUT}/demo_ik_walk.gif 120)
