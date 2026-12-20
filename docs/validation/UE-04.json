@@ -97,11 +97,15 @@
     "details": "No standalone clang-tidy/cppcheck/static-analyzer run. Native compile used UE_WERROR=ON."
   },
   "sanitizers": {
-    "status": "NOT_RUN",
-    "execution_state": "IN_PROGRESS",
+    "status": "PASS",
+    "execution_state": "COMPLETE",
     "workflow_run_id": 50583342923,
     "command": "cmake -S . -B build-asan -DUE_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=Debug && cmake --build build-asan --parallel 2 && ctest --test-dir build-asan --output-on-failure",
-    "exit_code": null
+    "exit_code": 0,
+    "passed_tests": 49,
+    "failed_tests": 0,
+    "total_test_time_seconds": 90.85,
+    "details": "ASan/UBSan build completed and all 49 CTest entries passed; no sanitizer report appeared in the job log."
   },
   "benchmark_artifacts": [
     {
@@ -154,6 +158,7 @@
     "animation_integration_run_id": 50583342961,
     "runner": "GitHub Actions ubuntu-26.04",
     "os": "Ubuntu 26.04.1",
-    "compiler": "GNU 15.2.0"
+    "compiler": "GNU 15.2.0",
+    "sanitizer_run_id": 50583342923
   }
 }

@@ -42,7 +42,7 @@ PR #9 and PR #10 remain open and unmodified. Their code has not been wholesale m
 
 ## Machine validation
 
-The PR head was machine-tested by GitHub Actions. The PR merge ref tested was `385d08b5cd54e78088b80336e327e9993e8a3052`, containing branch head `6cb20188dbf133cbc214917b3450e07d86352210`.
+The implementation was machine-tested by GitHub Actions on PR merge ref `385d08b5cd54e78088b80336e327e9993e8a3052`, containing branch head `6cb20188dbf133cbc214917b3450e07d86352210`.
 
 - UE milestone workflow PR run: `50583342923`.
 - Existing animation integration PR run: `50583342961`.
@@ -53,7 +53,7 @@ The PR head was machine-tested by GitHub Actions. The PR merge ref tested was `3
 - Browser contract suite: PASS, 6/6, exit 0.
 - Browser production build (Vite 6.0.7): PASS.
 - Benchmark workload: PASS; artifact `17348820516` (SHA-256 `7120e2f97ccfce839530c673d0fe556480d225f1931c07cd498f6d5e5661eeed`).
-- ASan/UBSan build completed; sanitizer CTest was still running when this evidence snapshot was written. It remains NOT_RUN for acceptance purposes until its job completes.
+- ASan/UBSan build: PASS; sanitizer CTest 49/49, exit 0 (90.85 seconds); no sanitizer report in the job log. Workflow run: `50583342923`.
 - Standalone static analysis: NOT_RUN.
 
 ### Benchmark measurements
