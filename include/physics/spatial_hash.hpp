@@ -21,6 +21,8 @@ public:
     // Non-finite or inverted boxes are ignored (returns false).
     bool Insert(std::uint32_t id, const core::AABB& b) {
         if (!b.Valid() || !std::isfinite(b.min.x) || !std::isfinite(b.min.y) || !std::isfinite(b.max.x) || !std::isfinite(b.max.y)) return false;
+        // IDs identify broad-phase objects; accepting duplicates would silently collapse distinct pairs.
+        for (const auto& item : items_) if (item.id == id) return false;
         items_.push_back({id, b, false});
         int x0 = Cell(b.min.x), x1 = Cell(b.max.x), y0 = Cell(b.min.y), y1 = Cell(b.max.y);
         if ((long long)(x1 - x0) >= kMaxSpan || (long long)(y1 - y0) >= kMaxSpan) { items_.back().large = true; return true; }
