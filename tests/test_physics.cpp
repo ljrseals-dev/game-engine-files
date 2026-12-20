@@ -15,6 +15,15 @@ int main() {
     // Narrow phase
     {
         Manifold m;
+        // Narrow-phase entry points reject malformed geometry before arithmetic can create NaNs.
+        CHECK(!CircleCircle({0, 0}, -1, {0, 0}, 1, m));
+        CHECK(!CircleCircle({NAN, 0}, 1, {0, 0}, 1, m));
+        CHECK(!BoxBox({0, 0}, {-1, 1}, {0, 0}, {1, 1}, m));
+        CHECK(!BoxBox({0, 0}, {1, 1}, {INFINITY, 0}, {1, 1}, m));
+        CHECK(!CircleBox({0, 0}, 0, {0, 0}, {1, 1}, m));
+        CHECK(!CircleBox({0, 0}, 1, {0, 0}, {NAN, 1}, m));
+        CHECK(!Collide(Shape::Circle(-1), {0, 0}, Shape::Box(1, 1), {0, 0}, m));
+        CHECK(!Collide(Shape::Circle(1), {NAN, 0}, Shape::Circle(1), {0, 0}, m));
         CHECK(CircleCircle({0, 0}, 1, {1.5f, 0}, 1, m) && std::fabs(m.penetration - 0.5f) < 1e-6f && m.normal.x == 1);
         CHECK(!CircleCircle({0, 0}, 1, {2, 0}, 1, m) && !CircleCircle({0, 0}, 1, {3, 0}, 1, m));  // touching exactly: no contact
         CHECK(CircleCircle({0, 0}, 1, {0, 0}, 1, m) && m.normal.y == 1 && m.penetration == 2);   // coincident centres, deterministic normal
