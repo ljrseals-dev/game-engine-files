@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/unrealistic-engine-ue02-ue05-r3
+      - feat/unrealistic-engine-ue02-ue05-r3-implementation
   pull_request:
     branches: [main]
   workflow_dispatch:
