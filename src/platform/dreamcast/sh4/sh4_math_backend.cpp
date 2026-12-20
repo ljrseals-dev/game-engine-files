@@ -45,19 +45,35 @@ core::Vec3 Cross(core::Vec3 a, core::Vec3 b) noexcept {
     return FromShz(shz_vec3_cross(ToShz(a), ToShz(b)));
 }
 core::Vec3 Normalize(core::Vec3 value) noexcept {
+#if defined(UE_SH4_ALLOW_APPROXIMATE_MATH)
+    return FromShz(shz_vec3_normalize_safe(ToShz(value)));
+#else
     return value.Normalized();
+#endif
 }
 core::Quat Multiply(core::Quat a, core::Quat b) noexcept {
     return FromShz(shz_quat_mult(ToShz(a), ToShz(b)));
 }
 core::Quat Normalize(core::Quat value) noexcept {
+#if defined(UE_SH4_ALLOW_APPROXIMATE_MATH)
+    return FromShz(shz_quat_normalize_safe(ToShz(value)));
+#else
     return value.Normalized();
+#endif
 }
 core::Quat NLerp(const core::Quat& a, const core::Quat& b, float t) noexcept {
+#if defined(UE_SH4_ALLOW_APPROXIMATE_MATH)
+    return FromShz(shz_quat_nlerp(ToShz(a), ToShz(b), t));
+#else
     return pa::NLerp(a, b, t);
+#endif
 }
 core::Quat SLerp(const core::Quat& a, const core::Quat& b, float t) noexcept {
+#if defined(UE_SH4_ALLOW_APPROXIMATE_MATH)
+    return FromShz(shz_quat_slerp(ToShz(a), ToShz(b), t));
+#else
     return pa::Slerp(a, b, t);
+#endif
 }
 
 }  // namespace ue::platform::dreamcast::sh4
