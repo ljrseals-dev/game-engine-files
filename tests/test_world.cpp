@@ -163,5 +163,48 @@ int main() {
         // destroying only a leaf keeps the rest
         World v; Actor& p = v.Spawn("p"); Actor& c = v.Spawn("c"); v.SetParent(c.Id(), p.Id()); c.Destroy(); v.Step(); CHECK(v.ActorCount() == 1);
     }
+    // Destroy() from a component callback stops later components on that same actor immediately.
+    {
+        g_log.clear();
+        struct DestroySelf : Component {
+            void Tick(float) override { GetOwner()->Destroy(); }
+        };
+        World w; Actor& a = w.Spawn("self-destroy");
+        a.AddComponent<DestroySelf>();
+        a.AddComponent<Probe>("must-not-tick");
+        w.Step();
+        CHECK(w.ActorCount() == 0);
+        CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:tick")) == g_log.end());
+        CHECK(std::find(g_log.begin(), g_log.end(), std::string("must-not-tick:begin")) == g_log.end());
+    }
+    // An actor destroyed before its first step never enters the component lifecycle.
+    {
+        g_log.clear(); World w;
+        Actor& a = w.Spawn("never-started"); a.AddComponent<Probe>("never-started");
+        a.Destroy(); w.Step();
+        CHECK(w.ActorCount() == 0 && g_log.empty());
+    }
+    // Deep hierarchy propagation is not truncated at an arbitrary ancestor count.
+    {
+        World w; ActorId parent = kInvalidActor; constexpr int depth = 2048;
+        for (int i = 0; i < depth; ++i) {
+            Actor& a = w.Spawn("deep-" + std::to_string(i), {1, 0, 0});
+            if (parent != kInvalidActor) CHECK(w.SetParent(a.Id(), parent));
+            parent = a.Id();
+        }
+        Actor* leaf = w.FindById(parent); CHECK(leaf != nullptr);
+        Transform world = w.WorldTransform(*leaf);
+        CHECK(std::fabs(world.position.x - static_cast<float>(depth)) < 1e-3f);
+        CHECK(w.Destroy(1)); w.Step();
+        CHECK(w.ActorCount() == 0);
+    }
+    // Invalid fixed-step configuration cannot advance components.
+    {
+        World w; int ticks = 0;
+        struct Count : Component { int* p; explicit Count(int* q):p(q){} void Tick(float) override { ++*p; } };
+        w.fixedDt = std::numeric_limits<float>::infinity();
+        w.Spawn("invalid-clock").AddComponent<Count>(&ticks);
+        CHECK(w.Tick(1.0f) == 0 && ticks == 0);
+    }
     return tu::Finish("world");
 }
