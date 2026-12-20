@@ -10,7 +10,7 @@
 
 ## FarzadRender verified from source
 
-The README identifies the project as a native C++20 / Objective-C++ / Metal 4 spectral Monte Carlo path tracer. The Makefile confirms `clang++`, `-std=c++20`, ARC, macOS deployment target 26.0, and Metal/Foundation/CoreGraphics/ImageIO frameworks. The README also requires Apple Silicon, macOS 26+, Xcode command-line tools, Python 3 standard library and FFmpeg with VideoToolbox support.
+The README identifies the project as a native C++20 / Objective-C++ / Metal 4 spectral Monte Carlo path tracer. The Makefile confirms `clang++`, `-std=c++20`, ARC, macOS deployment target 26.0, and Metal/Foundation/CoreGraphics/ImageIO frameworks. The README also requires Apple Silicon, macOS 26+, Xcode command-line tools, Python 3 and FFmpeg with VideoToolbox support. The tracked `generate_audio.py` imports NumPy (`numpy`) in addition to Python standard-library modules, so NumPy is an actual audio-generation dependency despite the README's 'standard library only' wording.
 
 Source inspection confirms:
 - Metal ray-tracing language support via `metal_raytracing`, acceleration structures with instancing and instance motion, and triangle intersectors.
@@ -19,6 +19,8 @@ Source inspection confirms:
 - Temporal reprojection using motion information, two history buffers and luminance moments; the README describes SVGF plus five A-Trous passes.
 - Three 4K procedural material atlases, including pigment, microstructure and mask channels.
 - FFmpeg process piping with VideoToolbox HEVC encoding and audio muxing.
+
+Git tree blob identifiers (Git SHA-1 object IDs, not SHA-256 file digests): `.gitignore` `99537f43f5390619e052ab5d069aa00d2febe566`; `LICENSE` `2a4d3bff230ddd097ed68e57491905d33b1e2a5d`; `Makefile` `c7ee39504be540ed8d49784033e1c7bd19527538`; `README.md` `307e7417f9abfafaf5aaf8909c3e61e1db30e5b2`; `generate_audio.py` `654d53f20232dd46229b8d4d098ab3c7a4211c4b`; `main.mm` `8b89040d36056ee03d74bcfdcbfb6ef8a8ac16a3`; `scene.metal` `2bca639050bc658b47ab9f73ce76bf3b2d4e0fec`. SHA-256 digests have not been generated in this connector-only source audit.
 
 The README's 4K30 / 131.77M effective-triangle / M5 Ultra figures are publisher-reported results. They have not been independently reproduced in this milestone. The Makefile has a build target but no test target; no compatible Apple Silicon/macOS 26/Metal 4 environment is available through this repository operation, so upstream build and render are NOT RUN.
 
