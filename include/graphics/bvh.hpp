@@ -46,7 +46,7 @@ struct Bounds3 {
         min={std::min(min.x,p.x),std::min(min.y,p.y),std::min(min.z,p.z)};
         max={std::max(max.x,p.x),std::max(max.y,p.y),std::max(max.z,p.z)};
     }
-    void Expand(const Bounds3& b) { if(!b.Empty()){Expand(b.min);Expand(b.max);} }
+    void Include(const Bounds3& b) { if(!b.Empty()){Expand(b.min);Expand(b.max);} }
     Vec3 Centroid() const { return (min+max)*0.5f; }
     float Area() const {
         if(Empty()) return 0;
@@ -100,8 +100,8 @@ public:
             if(n.Leaf()) {
                 for(std::size_t j=0;j<n.count;++j) n.bounds.Expand(TriangleBounds(triangles_[order_[n.first+j]]));
             } else {
-                n.bounds.Expand(nodes_[n.left].bounds);
-                n.bounds.Expand(nodes_[n.right].bounds);
+                n.bounds.Include(nodes_[n.left].bounds);
+                n.bounds.Include(nodes_[n.right].bounds);
             }
         }
         stats_.degenerate_triangles=0;
