@@ -115,11 +115,11 @@ c.walker_ik_smoothing = 0.2f;
 
 See `scenes/viewport.scene`. Statements are `world`, `render`, `view`, `actor`, `component`. Unknown keys or types fail loudly.
 
-## Related animation reference
+## Related technical references
 
-- [anime.js](https://github.com/juliangarnier/anime) — JavaScript animation library useful as a reference for web-based editor interfaces, UI transitions, and browser-side motion.
+- [anime.js](https://github.com/juliangarnier/anime) — JavaScript animation library useful for web-based editor interfaces, UI transitions, and browser-side motion. Reference only; Anime.js 3.2.2 remains browser-only and is not a native C++ runtime dependency.
+- [SH4ZAM](https://github.com/gyrovorbis/sh4zam) — external SH-4 math/linear-algebra reference for a possible optional Dreamcast backend. The pinned source audit, MIT license, engine math-convention comparison, C++17 caveats, and verification plan are documented in [docs/references/sh4zam.md](docs/references/sh4zam.md). No SH4ZAM dependency or SH-4 backend is currently integrated.
 
-**Integration status:** reference link only. anime.js is a JavaScript library and is not a C++17 engine dependency or part of the Unrealistic Engine runtime.
 
 ## License
 
