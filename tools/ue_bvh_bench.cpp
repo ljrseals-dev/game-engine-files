@@ -3,6 +3,7 @@
 #include <iostream>
 #include <random>
 #include <stdexcept>
+#include <string>
 #include <vector>
 #include "graphics/acceleration_structure.hpp"
 using namespace ue::graphics::accel;using Clock=std::chrono::steady_clock;
