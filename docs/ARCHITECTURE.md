@@ -35,6 +35,14 @@ canvas, scene loader), `ue::` (colour pipeline and all v0.4 modules: `ue::core`,
 IMPLEMENTED = code exists. TESTED = automated tests exercise it and pass (see VALIDATION.md). UNVERIFIED = code exists but
 could not be run here. BLOCKED = needs something unavailable. NOT IMPLEMENTED = does not exist.
 
+## Optional Dreamcast / SH-4 research
+
+The native engine remains a portable C++17 INTERFACE library and the existing software renderer remains the implemented renderer. No Dreamcast platform directory, SH-4 math backend, or SH4ZAM dependency is part of this baseline.
+
+The SH4ZAM reference and source-backed compatibility assessment are in [references/sh4zam.md](references/sh4zam.md). That document records the pinned upstream revision, MIT license, C/C++ API and CMake language modes, SH-4 hardware constraints, and the current math-convention gaps. The C API is a candidate boundary for a future C++17 adapter, but C++17 compile/link compatibility is **NOT VERIFIED**. SH-4 compilation, KallistiOS linking, emulator execution, physical hardware, and comparative performance are also **NOT RUN**.
+
+Any future Dreamcast implementation must be opt-in and isolated from ordinary desktop targets. Do not raise the engine's C++17 requirement or make KallistiOS tools mandatory for desktop builds.
+
 | Area | Capability | Status |
 |---|---|---|
 | core | Result/Status errors, Vec2/AABB/Mat3, PCG32 RNG, FNV-1a hashing, clocks, FixedStepper, strict Config parser | IMPLEMENTED, TESTED |
