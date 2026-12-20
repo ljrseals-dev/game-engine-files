@@ -45,19 +45,19 @@ core::Vec3 Cross(core::Vec3 a, core::Vec3 b) noexcept {
     return FromShz(shz_vec3_cross(ToShz(a), ToShz(b)));
 }
 core::Vec3 Normalize(core::Vec3 value) noexcept {
-    return FromShz(shz_vec3_normalize_safe(ToShz(value)));
+    return value.Normalized();
 }
 core::Quat Multiply(core::Quat a, core::Quat b) noexcept {
     return FromShz(shz_quat_mult(ToShz(a), ToShz(b)));
 }
 core::Quat Normalize(core::Quat value) noexcept {
-    return FromShz(shz_quat_normalize_safe(ToShz(value)));
+    return value.Normalized();
 }
 core::Quat NLerp(const core::Quat& a, const core::Quat& b, float t) noexcept {
-    return FromShz(shz_quat_nlerp(ToShz(a), ToShz(b), t));
+    return pa::NLerp(a, b, t);
 }
 core::Quat SLerp(const core::Quat& a, const core::Quat& b, float t) noexcept {
-    return FromShz(shz_quat_slerp(ToShz(a), ToShz(b), t));
+    return pa::Slerp(a, b, t);
 }
 
 }  // namespace ue::platform::dreamcast::sh4
