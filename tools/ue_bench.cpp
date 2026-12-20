@@ -43,7 +43,7 @@ static std::string CpuModel() {
     return "unknown";
 }
 int main(int argc, char** argv) {
-    std::printf("benchmark machine: cpu=%s logical_threads=%u pointer_bits=%zu compiler=%s\n",CpuModel().c_str(),std::thread::hardware_concurrency(),sizeof(void*)*8,
+    std::printf("benchmark machine: cpu=%s logical_threads=%u pointer_bits=%zu compiler=%s build_type=%s\n",CpuModel().c_str(),std::thread::hardware_concurrency(),sizeof(void*)*8,
 #if defined(__clang__)
         __clang_version__
 #elif defined(__GNUC__)
