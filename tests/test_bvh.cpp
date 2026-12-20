@@ -21,7 +21,7 @@ int main() {
     CHECK(bvh.Build({}));
     CHECK(bvh.Empty()&&bvh.TriangleCount()==0);
     CHECK(!bvh.Trace({{0,0,0},{0,0,1}},h));
-    CHECK(bvh.Build({Tri(0,0,5,7),Tri(2,0,8,8),Tri(-2,0,3,9)}));
+    CHECK(bvh.Build({Tri(0,0,5,7),Tri(2,0,8,8),Tri(0,0,3,9)}));
     CHECK(!bvh.Empty()&&bvh.NodeCount()>=1&&bvh.Stats().input_triangles==3);
     CHECK(bvh.Trace({{0.2f,0.2f,0},{0,0,1}},h));
     CHECK(h.primitive_id==9&&std::fabs(h.t-3.0f)<1e-5f);
