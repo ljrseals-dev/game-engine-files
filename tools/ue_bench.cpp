@@ -43,7 +43,7 @@ static std::string CpuModel() {
     return "unknown";
 }
 int main(int argc, char** argv) {
-    std::printf("benchmark machine: cpu=%s logical_threads=%u pointer_bits=%zu compiler=%s\\n",CpuModel().c_str(),std::thread::hardware_concurrency(),sizeof(void*)*8,
+    std::printf("benchmark machine: cpu=%s logical_threads=%u pointer_bits=%zu compiler=%s\n",CpuModel().c_str(),std::thread::hardware_concurrency(),sizeof(void*)*8,
 #if defined(__clang__)
         __clang_version__
 #elif defined(__GNUC__)
@@ -73,7 +73,7 @@ int main(int argc, char** argv) {
         using namespace graphics::three_d;
         auto target=graphics::Framebuffer::Create(640,360);
         auto camera=Camera3D::Create({0,0,3},{0,0,0},{0,1,0},core::DegToRad(60.0f),640.0f/360.0f,0.1f,20.0f,{0,0,640,360});
-        if(!target||!camera) { std::fprintf(stderr,"3D benchmark setup failed\\n"); return 2; }
+        if(!target||!camera) { std::fprintf(stderr,"3D benchmark setup failed\n"); return 2; }
         Mesh3D grid; const int cols=48,rows=36;
         grid.vertices.reserve((size_t)(cols+1)*(size_t)(rows+1));
         for(int y=0;y<=rows;++y) for(int x=0;x<=cols;++x) {
@@ -99,9 +99,9 @@ int main(int argc, char** argv) {
                 fragments+=result.value().shadedFragments;
             }
             lastFragments=fragments;
-        },3,12);
-        if(!ok) { std::fprintf(stderr,"3D benchmark render failed\\n"); return 3; }
-        std::printf("software 3D renderer: %zu triangles x%d frames at 640x360; warmups=%d samples=%d median=%.3f ms/frame p95=%.3f ms/frame min=%.3f max=%.3f; fragments/frame=%zu\\n",
+        },3,20);
+        if(!ok) { std::fprintf(stderr,"3D benchmark render failed\n"); return 3; }
+        std::printf("software 3D renderer: %zu triangles x%d frames at 640x360; warmups=%d samples=%d median=%.3f ms/frame p95=%.3f ms/frame min=%.3f max=%.3f; fragments/frame=%zu\n",
             grid.indices.size()/3,framesPerSample,s.warmups,s.samples,s.medianMs/framesPerSample,s.p95Ms/framesPerSample,
             s.minMs/framesPerSample,s.maxMs/framesPerSample,lastFragments/(size_t)framesPerSample);
     }
