@@ -2,6 +2,7 @@
 // Narrow-phase collision tests. Manifold normal points from A to B; penetration is the overlap depth.
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include "physics/rigid_body.hpp"
 
 namespace ue::physics {
@@ -78,6 +79,77 @@ inline bool Collide(const Shape& a, Vec2 pa, const Shape& b, Vec2 pb, Manifold& 
     if (a.type == ShapeType::Circle) return CircleBox(pa, a.radius, pb, b.half, m);
     if (!CircleBox(pb, b.radius, pa, a.half, m)) return false;  // computed circle(B) -> box(A); flip to A -> B
     m.normal = -m.normal;
+    return true;
+}
+
+
+struct Ray2 {
+    Vec2 origin;
+    Vec2 direction;  // normalized internally; hit distance is measured in world units
+};
+struct RayHit2 {
+    float distance = 0.0f;
+    Vec2 point;
+    Vec2 normal;
+};
+
+// Slab intersection against an axis-aligned box. A ray starting inside hits at distance zero.
+inline bool RayAABB(const Ray2& ray, const core::AABB& box, RayHit2& hit,
+                    float maxDistance = std::numeric_limits<float>::infinity()) {
+    if (!collision_detail::Finite(ray.origin) || !collision_detail::Finite(ray.direction) ||
+        !box.Valid() || !std::isfinite(box.min.x) || !std::isfinite(box.min.y) ||
+        !std::isfinite(box.max.x) || !std::isfinite(box.max.y) ||
+        std::isnan(maxDistance) || maxDistance < 0.0f) return false;
+    const float length = ray.direction.Length();
+    if (!(length > 1e-8f) || !std::isfinite(length)) return false;
+    const Vec2 d = ray.direction * (1.0f / length);
+    float enter = 0.0f, leave = maxDistance;
+    Vec2 normal{};
+    const float origins[2] = {ray.origin.x, ray.origin.y};
+    const float dirs[2] = {d.x, d.y};
+    const float mins[2] = {box.min.x, box.min.y};
+    const float maxs[2] = {box.max.x, box.max.y};
+    for (int axis = 0; axis < 2; ++axis) {
+        if (std::fabs(dirs[axis]) <= 1e-8f) {
+            if (origins[axis] < mins[axis] || origins[axis] > maxs[axis]) return false;
+            continue;
+        }
+        float a = (mins[axis] - origins[axis]) / dirs[axis];
+        float b = (maxs[axis] - origins[axis]) / dirs[axis];
+        float sign = -1.0f;
+        if (a > b) { std::swap(a, b); sign = 1.0f; }
+        if (a > enter) {
+            enter = a;
+            normal = axis == 0 ? Vec2{sign, 0} : Vec2{0, sign};
+        }
+        leave = std::min(leave, b);
+        if (leave < enter) return false;
+    }
+    if (enter > maxDistance) return false;
+    hit.distance = enter;
+    hit.point = ray.origin + d * enter;
+    hit.normal = normal;
+    return true;
+}
+
+// 2D sphere equivalent (circle), used by this translation-only physics backend.
+inline bool RayCircle(const Ray2& ray, Vec2 center, float radius, RayHit2& hit,
+                     float maxDistance = std::numeric_limits<float>::infinity()) {
+    if (!collision_detail::ValidCircle(center, radius) || !collision_detail::Finite(ray.origin) ||
+        !collision_detail::Finite(ray.direction) || std::isnan(maxDistance) || maxDistance < 0.0f) return false;
+    const float length = ray.direction.Length();
+    if (!(length > 1e-8f) || !std::isfinite(length)) return false;
+    const Vec2 d = ray.direction * (1.0f / length);
+    const Vec2 m = ray.origin - center;
+    const float b = m.Dot(d), c = m.Dot(m) - radius * radius;
+    if (c > 0.0f && b > 0.0f) return false;
+    const float discriminant = b * b - c;
+    if (discriminant < 0.0f) return false;
+    const float distance = std::max(0.0f, -b - std::sqrt(discriminant));
+    if (distance > maxDistance) return false;
+    hit.distance = distance;
+    hit.point = ray.origin + d * distance;
+    hit.normal = (hit.point - center) * (1.0f / radius);
     return true;
 }
 
