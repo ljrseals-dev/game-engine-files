@@ -13,7 +13,8 @@ static Triangle Tri(float x,float y,float z,std::uint32_t id) {
 static bool Brute(const std::vector<Triangle>& ts,const Ray& ray,Hit& out) {
     bool found=false;Hit best;best.t=ray.t_max;
     for(const auto& t:ts){float d,u,v;if(Bvh::IntersectTriangle(ray,t,best.t,d,u,v)){best={d,u,v,t.primitive_id};found=true;}}
-    if(found)out=best;return found;
+    if(found) out=best;
+    return found;
 }
 int main() {
     Bvh bvh;Hit h;
@@ -30,7 +31,7 @@ int main() {
     CHECK(!bvh.Trace({{0,0,0},{0,0,0}},h));
 
     // Parallel slab rays and rays starting inside a box.
-    Bounds3 box;box.Expand({-1,-1,-1});box.Expand({1,1,1});
+    Bounds3 box;box.Expand(Vec3{-1,-1,-1});box.Expand(Vec3{1,1,1});
     CHECK(Bvh::IntersectBounds({{0,0,-3},{0,0,1}},box,10));
     CHECK(!Bvh::IntersectBounds({{2,0,-3},{0,0,1}},box,10));
     CHECK(Bvh::IntersectBounds({{0,0,0},{1,0,0}},box,10));
