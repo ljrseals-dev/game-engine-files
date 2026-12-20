@@ -202,34 +202,51 @@ public:
             return core::Result<RenderStats3D>(core::ErrorCode::InvalidArgument,"model transform has a singular or non-finite normal matrix");
         const Mat4 viewProjection=camera.projection*camera.view;
         RenderStats3D stats;
+        // Most triangles are wholly inside the frustum. Avoid heap allocation and six polygon
+        // clipping passes for that common case; reuse bounded-capacity scratch buffers otherwise.
+        std::vector<ClipVertex> polygonA,polygonB;
+        polygonA.reserve(12); polygonB.reserve(12);
         for(size_t tri=0;tri<mesh.indices.size();tri+=3) {
             ++stats.inputTriangles;
-            std::vector<ClipVertex> polygon; polygon.reserve(9);
+            std::array<ClipVertex,3> input;
+            bool valid=true;
             for(int k=0;k<3;++k) {
                 const Vertex3D& src=mesh.vertices[mesh.indices[tri+(size_t)k]];
                 Vec4 wp=model.Transform({src.position.x,src.position.y,src.position.z,1});
-                if(!Finite(wp)||std::fabs(wp.w)<1e-8f) { polygon.clear(); break; }
+                if(!Finite(wp)||std::fabs(wp.w)<1e-8f) { valid=false; break; }
                 Vec3 world{wp.x/wp.w,wp.y/wp.w,wp.z/wp.w};
                 Vec3 normal=TransformNormal(normalMatrix,src.normal).Normalized();
                 Vec4 clipPos=viewProjection.Transform({world.x,world.y,world.z,1});
-                if(!Finite(world)||!Finite(normal)||!Finite(clipPos)) { polygon.clear(); break; }
-                polygon.push_back({clipPos,world,normal,src.uv,src.color});
+                if(!Finite(world)||!Finite(normal)||!Finite(clipPos)) { valid=false; break; }
+                input[(size_t)k]={clipPos,world,normal,src.uv,src.color};
             }
-            if(polygon.size()!=3) { ++stats.rejectedTriangles; continue; }
-            const size_t originalSize=polygon.size();
-            for(int plane=0;plane<6&&!polygon.empty();++plane) polygon=ClipPolygon(polygon,plane);
-            if(polygon.size()!=originalSize) ++stats.clippedTriangles;
-            if(polygon.size()<3) { ++stats.culledTriangles; continue; }
-            bool submitted=false;
-            for(size_t i=1;i+1<polygon.size();++i) {
+            if(!valid) { ++stats.rejectedTriangles; continue; }
+            bool needsClip=false;
+            for(int plane=0;plane<6&&!needsClip;++plane)
+                for(const auto& v:input) if(PlaneDistance(v.clip,plane)<0.0f) { needsClip=true; break; }
+            if(!needsClip) {
                 RasterVertex a,b,c;
-                if(!ToRaster(polygon[0],camera.viewport,a)||!ToRaster(polygon[i],camera.viewport,b)||!ToRaster(polygon[i+1],camera.viewport,c)) {
+                if(ToRaster(input[0],camera.viewport,a)&&ToRaster(input[1],camera.viewport,b)&&ToRaster(input[2],camera.viewport,c)&&
+                   Rasterize(a,b,c,clip,material,stats)) ++stats.rasterizedTriangles;
+                else ++stats.culledTriangles;
+                continue;
+            }
+            ++stats.clippedTriangles;
+            polygonA.assign(input.begin(),input.end());
+            for(int plane=0;plane<6&&!polygonA.empty();++plane) {
+                ClipPolygon(polygonA,plane,polygonB);
+                polygonA.swap(polygonB);
+                polygonB.clear();
+            }
+            if(polygonA.size()<3) { ++stats.culledTriangles; continue; }
+            for(size_t i=1;i+1<polygonA.size();++i) {
+                RasterVertex a,b,c;
+                if(!ToRaster(polygonA[0],camera.viewport,a)||!ToRaster(polygonA[i],camera.viewport,b)||!ToRaster(polygonA[i+1],camera.viewport,c)) {
                     ++stats.rejectedTriangles; continue;
                 }
-                if(Rasterize(a,b,c,clip,material,stats)) submitted=true;
+                if(Rasterize(a,b,c,clip,material,stats)) ++stats.rasterizedTriangles;
                 else ++stats.culledTriangles;
             }
-            if(submitted) ++stats.rasterizedTriangles;
         }
         return stats;
     }
@@ -268,10 +285,10 @@ private:
                 a.world+(b.world-a.world)*t,a.normal+(b.normal-a.normal)*t,
                 a.uv+(b.uv-a.uv)*t,a.color+(b.color-a.color)*t};
     }
-    static std::vector<ClipVertex> ClipPolygon(const std::vector<ClipVertex>& input,int plane) {
-        std::vector<ClipVertex> out;
-        if(input.empty()) return out;
-        out.reserve(input.size()+1);
+    static void ClipPolygon(const std::vector<ClipVertex>& input,int plane,std::vector<ClipVertex>& out) {
+        out.clear();
+        if(input.empty()) return;
+        if(out.capacity()<input.size()+1) out.reserve(input.size()+1);
         for(size_t i=0;i<input.size();++i) {
             const ClipVertex& a=input[i]; const ClipVertex& b=input[(i+1)%input.size()];
             const float da=PlaneDistance(a.clip,plane),db=PlaneDistance(b.clip,plane);
@@ -280,7 +297,6 @@ private:
             else if(ia&&!ib) { const float den=da-db; if(std::fabs(den)>1e-20f) out.push_back(Lerp(a,b,da/den)); }
             else if(!ia&&ib) { const float den=da-db; if(std::fabs(den)>1e-20f) out.push_back(Lerp(a,b,da/den)); out.push_back(b); }
         }
-        return out;
     }
     static bool ToRaster(const ClipVertex& v,const Viewport& vp,RasterVertex& out) {
         if(!Finite(v.clip)||v.clip.w<=1e-8f) return false;
