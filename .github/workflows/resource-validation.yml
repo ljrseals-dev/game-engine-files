@@ -1,0 +1,26 @@
+name: UE resource validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/resources/**"
+      - "tools/validate_resources.py"
+      - ".github/workflows/resource-validation.yml"
+  push:
+    branches: [feat/unrealistic-engine-ue-resource-01]
+    paths:
+      - "docs/resources/**"
+      - "tools/validate_resources.py"
+      - ".github/workflows/resource-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  resource-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate machine-readable resource catalog
+        run: python3 tools/validate_resources.py
