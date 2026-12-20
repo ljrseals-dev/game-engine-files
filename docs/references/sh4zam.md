@@ -209,9 +209,9 @@ Benchmark on the same physical SH-4 target with the same compiler, flags, data, 
 | Resource documentation added | Implemented in this branch |
 | Existing documentation index updated | Implemented in this branch |
 | Engine CMake or runtime code changed | No; intentionally unchanged |
-| Desktop configure/build | NOT RUN — repository execution environment unavailable in this task |
+| Desktop configure/build | NOT RUN — local clone attempt failed because the container could not resolve github.com; no working tree was available |
 | Existing CTest suite | NOT RUN — repository execution environment unavailable in this task |
-| C++17 SH4ZAM C API smoke compile | NOT RUN — no local compiler invocation |
+| C++17 SH4ZAM C API smoke compile | NOT RUN — no working tree/compiler invocation was available after the clone failed |
 | SH-4 compile / KallistiOS link | NOT RUN — target toolchain not invoked |
 | Emulator / physical hardware | NOT RUN — no runtime session |
 | Comparable performance benchmark | NOT RUN — no target measurements |
