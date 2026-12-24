@@ -167,3 +167,72 @@ Additional CI evidence after PR #26 was opened:
 - The first mainline repair also fixed `tests/test_acceleration.cpp:20` misleading indentation. Do not treat that earlier failure as the only blocker.
 
 PR #26 itself must remain draft until every required exact-head workflow is complete and green. Update this section with final run IDs and outcomes after the latest PR head has completed all checks.
+
+
+## 15. Current mainline after CMake package merge — 2026-12-24
+
+**Current main:** `0199c71d0f620583e7d008612c5dce312208aaec`.
+
+### Merged increments
+- PR #30: software 3D renderer, framebuffer fragment path, component detachment. Exact-head native and ASan/UBSan CTest **56/56 PASS**; renderer demo/PNG checks PASS.
+- PR #32: relocatable CMake package, staged external consumer, TGZ package inspection and upload. Exact-head install workflow PASS; package artifact SHA-256 `f3868efc691b5dee3db489348db420907e033038becd3df2cbdc816a02594243`.
+
+### Current mainline integration branches
+- PR #35: procedural texture and textured rasterization on post-package main. Head `1c07907929b85cebc1d83d52695a544232fc6266`; native, sanitizer, browser, install, renderer and performance workflows are running.
+- PR #36: `World::SetParentKeepWorld` on post-package main. Head `571e0fbf9edb8ba9a466438ca3151a90ce89db63`; native, sanitizer, animation, environment and performance workflows are queued/running.
+- Documentation successor is this branch. Older PR #12/#29/#33 branches use stale baselines and must not be merged unchanged.
+
+### Superseded source PRs
+PRs #7, #9, #10, #18, #27, #28, #31 and #34 were closed as superseded after their unique changes were selectively ported or confirmed already present. Their branches remain preserved; no shared history was rewritten.
+
+### Animation status
+The graph/state-machine/retargeting foundation and tests are already in main. The old PR #9/#10 branches were duplicates, not missing merges. ANIME-11 remains incomplete and must not be marked done until executable graph nodes, blend trees/output pose, nested state machines, skeletal clip binding/root motion, controller, versioned serialization, browser/native parity, deterministic replay and lifecycle soak have exact evidence.
+
+
+## 16. Current candidate PR checks — 2026-12-24
+
+### PR #35 — procedural textures
+- Exact head `1c07907929b85cebc1d83d52695a544232fc6266`.
+- CMake install package workflow `51542981951`: PASS, including full CTest, staged external consumer, TGZ archive inspection and artifact upload.
+- Portable BVH `51542981880`: PASS.
+- Animation Integration `51542981891`: native and browser contract/production build PASS; sanitizer running.
+- UE-R3 mainline `51542981889`, UE-R3 environment `51542981885`, UE-02–UE-05 `51542981883`, meshoptimizer `51542981881`, performance baseline `51542981860`: running.
+- Push Animation Integration `51542975505`: native/browser PASS; sanitizer running.
+
+### PR #36 — preserve-world reparent
+- Exact head `571e0fbf9edb8ba9a466438ca3151a90ce89db63`.
+- Animation Integration `51543023083`: browser PASS; native/sanitizer queued.
+- UE-02–UE-05 `51543022913`: browser PASS; native running; sanitizer queued.
+- UE-R3 mainline `51543022879`: native/sanitizer running.
+- UE-R3 environment `51543022838`: browser PASS; native/machine discovery running.
+- Performance baseline `51543022901`: running.
+
+### PR #37 documentation
+- Current-main roadmap and prompt successor after PR #32.
+- Exact-head environment validation pending.
+- Only PRs #35, #36 and #37 remain open; all earlier source PRs were closed as superseded after porting or verifying their unique work. Branch history remains preserved.
+
+
+## 17. Latest current-main candidate evidence — 2026-12-24
+
+### PR #35 procedural textures
+- Head `1c07907929b85cebc1d83d52695a544232fc6266`.
+- CMake install workflow `51542981951`: PASS, including staged consumer, full CTest, TGZ archive inspection and upload.
+- Animation Integration `51542981891`: native CTest **58/58 PASS**, browser contract/production build PASS; sanitizer CTest still running.
+- UE-R3 mainline `51542981889`: native build/CTest PASS; sanitizer running.
+- UE-R3 Environment Validation `51542981885`: browser and machine discovery PASS; native running.
+- UE-02–UE-05 `51542981883`: browser PASS; native/sanitizers running.
+- Meshoptimizer `51542981881`: PASS.
+- Portable BVH `51542981880` and baseline `51542981860`: PASS.
+
+### PR #36 preserve-world reparent
+- Head `571e0fbf9edb8ba9a466438ca3151a90ce89db63`.
+- Animation Integration `51543023083`: web contract PASS; native/sanitizer running.
+- UE-02–UE-05 `51543022913`: browser PASS; native/sanitizer running.
+- UE-R3 mainline `51543022879`: native build/CTest PASS; sanitizer running.
+- UE-R3 Environment Validation `51543022838`: browser and machine discovery PASS; native running.
+- Performance baseline `51543022901`: running.
+
+### PR #37 documentation
+- Current-main documentation refresh based on `0199c71d0f620583e7d008612c5dce312208aaec`.
+- Browser and machine discovery passed on its environment workflow; native CTest still running.
