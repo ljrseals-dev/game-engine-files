@@ -606,7 +606,7 @@
       "architectural_relevance": "Prefer offline asset-cooker integration that emits compact engine-native mesh data; avoid adding runtime dependency unless measurements justify it.",
       "potential_performance_benefits": "Potentially smaller meshes and improved vertex/index locality; verify with deterministic before/after geometry and renderer benchmarks.",
       "known_limitations": "Optional offline host-side adapter only; no runtime dependency, importer, 3D renderer, GPU speedup claim, or SH-4 compatibility claim. CMake requires an externally supplied checkout at the exact commit.",
-      "recommended_adoption_status": "OPTIONAL_HOST_TOOL",
+      "recommended_adoption_status": "OPTIONAL_DEPENDENCY",
       "license_evidence": "Upstream release v1.3 LICENSE.md is MIT; exact release commit and source archive digest recorded. Re-verify notices if vendoring or redistributing.",
       "upstream_release": "v1.3",
       "upstream_commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
