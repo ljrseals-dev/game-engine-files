@@ -257,3 +257,13 @@ Keep PR #31 and #32 draft until exact-head native, full CTest, ASan/UBSan, relev
 - Current exact head: `76a8767c67188217fc43dde5087b658bc48eb86c`.
 - Adds `SetParentKeepWorld` and tests with rotated/nonuniform scale, detach-to-root, invalid/self parent, singular scale and non-finite transform rejection.
 - Exact-head CI runs `51542121045`, `51542120989`, `51542120886`, `51542120879`, `51542120854` were queued at this update.
+
+
+## 14. Latest native acceptance — 2026-12-24
+
+- PR #31 exact head `3dcbddb9bfbbac272c39c474172e3a1d1f0567be`: Animation Integration PASS including native CTest 57/57, browser contract/production build and ASan/UBSan; UE-02–UE-05 PASS; performance baseline, portable BVH and meshoptimizer PASS. UE-R3 mainline and environment validation remained in progress.
+- PR #32 exact head `ed0717992594f136fe4bd0dc04b689282741d00b`: CMake install workflow PASS with staged consumer and TGZ archive inspection; UE-02–UE-05 PASS; Animation Integration PASS; baseline, meshoptimizer, portable BVH and UE-R3 mainline integration PASS. UE-R3 Environment Validation's UBSan test stage remained in progress.
+- PR #34 exact head `76a8767c67188217fc43dde5087b658bc48eb86c`: UE-R3 mainline native build/CTest PASS, **56/56**; UE-02–UE-05 native/browser PASS; Animation Integration native/browser PASS. Sanitizers and environment/performance checks remain in progress.
+- PR #34's preserve-world test includes rotated/nonuniform parent scale and invalid/non-finite/singular parent rejection. The native CTest log explicitly records `ue_test_world` PASS and 100% of 56 tests passed.
+
+Do not merge candidate PRs while any required exact-head sanitizer or environment workflow remains red, missing or in progress.
