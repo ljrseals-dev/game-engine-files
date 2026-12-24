@@ -120,6 +120,12 @@ int main() {
         CHECK((child.transform.position - originalLocal.position).Length() == 0.0f);
         CHECK(!w.SetParentKeepWorld(child.Id(), 999999));
         CHECK(!w.SetParentKeepWorld(child.Id(), child.Id()));
+        Actor& nonfinite = w.Spawn("nonfinite-parent");
+        nonfinite.transform.position.x = std::numeric_limits<float>::infinity();
+        const Transform beforeInvalid = child.transform;
+        CHECK(!w.SetParentKeepWorld(child.Id(), nonfinite.Id()));
+        CHECK(child.Parent() == originalParent);
+        CHECK((child.transform.position - beforeInvalid.position).Length() == 0.0f);
     }
     // Lifecycle: BeginPlay lazily, once; EndPlay once; world destruction ends begun components only
     {
