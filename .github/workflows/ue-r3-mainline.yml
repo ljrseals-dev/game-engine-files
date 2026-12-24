@@ -1,0 +1,57 @@
+name: UE-R3 mainline integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "include/eng/core.hpp"
+      - "include/graphics/framebuffer.hpp"
+      - "include/graphics/renderer3d.hpp"
+      - "tests/test_world.cpp"
+      - "tests/test_renderer3d.cpp"
+      - "examples/demo_renderer3d.cpp"
+      - ".github/workflows/ue-r3-mainline.yml"
+  push:
+    branches: [integration/ue-r3-renderer3d-component-detach-2026-12]
+    paths:
+      - "CMakeLists.txt"
+      - "include/eng/core.hpp"
+      - "include/graphics/framebuffer.hpp"
+      - "include/graphics/renderer3d.hpp"
+      - "tests/test_world.cpp"
+      - "tests/test_renderer3d.cpp"
+      - "examples/demo_renderer3d.cpp"
+      - ".github/workflows/ue-r3-mainline.yml"
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C++17 warnings-as-errors
+        run: cmake -S . -B build -DUE_WERROR=ON
+      - name: Build all targets
+        run: cmake --build build --parallel 2
+      - name: Run full CTest suite
+        run: ctest --test-dir build --output-on-failure
+      - name: Upload renderer output and CTest logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-r3-native-evidence
+          path: |
+            build/outputs/demo_renderer3d.png
+            build/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure ASan and UBSan
+        run: cmake -S . -B build-sanitize -DUE_WERROR=ON -DUE_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=Debug
+      - name: Build sanitized targets
+        run: cmake --build build-sanitize --parallel 2
+      - name: Run sanitized CTest
+        run: ctest --test-dir build-sanitize --output-on-failure

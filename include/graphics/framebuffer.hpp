@@ -9,6 +9,8 @@
 
 namespace ue::graphics {
 
+namespace three_d { class SoftwareRenderer3D; }
+
 class Framebuffer {
 public:
     Framebuffer() = default;
@@ -55,7 +57,20 @@ public:
     bool WriteFragment(int x, int y, float z, const Material& m) {
         if (x < 0 || y < 0 || x >= w_ || y >= h_) return false;
         if (!m.Valid() || !std::isfinite(z) || z < 0.0f || z > 1.0f) return false;
-        size_t i = (size_t)y * w_ + x;
+        return WriteFragmentUnchecked(x, y, z, m);
+    }
+
+    // Copies the colour buffer into an HdrImage (for the post-process pipeline).
+    pipeline::HdrImage ToHdrImage() const {
+        pipeline::HdrImage im; im.width = w_; im.height = h_; im.rgba = color_;
+        return im;
+    }
+
+private:
+    friend class three_d::SoftwareRenderer3D;
+    // Internal hot path: renderer validates material and bounds once before calling this method.
+    bool WriteFragmentUnchecked(int x, int y, float z, const Material& m) {
+        const size_t i = (size_t)y * (size_t)w_ + (size_t)x;
         if (m.depthTest && !(z <= depth_[i])) return false;
         float* p = &color_[i * 4];
         const float sr = m.r * m.intensity, sg = m.g * m.intensity, sb = m.b * m.intensity;
@@ -67,14 +82,6 @@ public:
         if (m.depthWrite && m.depthTest) depth_[i] = z;
         return true;
     }
-
-    // Copies the colour buffer into an HdrImage (for the post-process pipeline).
-    pipeline::HdrImage ToHdrImage() const {
-        pipeline::HdrImage im; im.width = w_; im.height = h_; im.rgba = color_;
-        return im;
-    }
-
-private:
     int w_ = 0, h_ = 0;
     std::vector<float> color_, depth_;
 };
