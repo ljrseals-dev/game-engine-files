@@ -78,7 +78,7 @@ if(UE_BUILD_TESTS)
 
   # ---- unit / integration tests (each is one executable; exit code != 0 on any failed check)
   set(UE_TESTS test_main test_edge test_engine test_core test_runtime test_input test_world test_graphics test_bvh
-               test_pipeline test_physics test_animation test_animation_bridge test_animation_timeline test_animation_motion_intelligence test_animation_graph test_animation_graph_runtime test_animation_skeletal_runtime test_scene test_resources test_editor)
+               test_pipeline test_physics test_animation test_animation_bridge test_animation_timeline test_animation_motion_intelligence test_animation_graph test_animation_graph_runtime test_animation_skeletal_runtime test_scene test_resources test_editor test_procedural_texture)
   foreach(t ${UE_TESTS})
     add_executable(ue_${t} tests/${t}.cpp)
     ue_target_flags(ue_${t})
