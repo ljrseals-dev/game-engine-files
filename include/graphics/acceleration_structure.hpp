@@ -98,7 +98,8 @@ private:
   float mn[3]={b.min.x,b.min.y,b.min.z},mx[3]={b.max.x,b.max.y,b.max.z};
   for(int a=0;a<3;++a){if(std::fabs(d[a])<1e-20f){if(o[a]<mn[a]||o[a]>mx[a])return false;continue;}
    float x=(mn[a]-o[a])/d[a],y=(mx[a]-o[a])/d[a];if(x>y)std::swap(x,y);lo=std::max(lo,x);hi=std::min(hi,y);if(hi<lo)return false;}
-  if(near_out)*near_out=lo;return true;
+  if (near_out) *near_out = lo;
+  return true;
  }
  static bool IntersectTriangle(const Ray& r,const Triangle& t,float& distance,float& u,float& v){
   Vec3 e1=t.b-t.a,e2=t.c-t.a,p=r.direction.Cross(e2);float det=e1.Dot(p);if(std::fabs(det)<1e-8f)return false;

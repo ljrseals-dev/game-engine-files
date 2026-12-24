@@ -605,9 +605,14 @@
       "integration_complexity": "MEDIUM",
       "architectural_relevance": "Prefer offline asset-cooker integration that emits compact engine-native mesh data; avoid adding runtime dependency unless measurements justify it.",
       "potential_performance_benefits": "Potentially smaller meshes and improved vertex/index locality; verify with deterministic before/after geometry and renderer benchmarks.",
-      "known_limitations": "Optimization is not a substitute for a mesh importer or renderer; simplification can alter geometry and must be bounded by error metrics.",
-      "recommended_adoption_status": "OPTIONAL_DEPENDENCY",
-      "license_evidence": "Upstream identifies MIT; re-check exact revision and notices before redistribution."
+      "known_limitations": "Optional offline host-side adapter only; no runtime dependency, importer, 3D renderer, GPU speedup claim, or SH-4 compatibility claim. CMake requires an externally supplied checkout at the exact commit.",
+      "recommended_adoption_status": "OPTIONAL_HOST_TOOL",
+      "license_evidence": "Upstream release v1.3 LICENSE.md is MIT; exact release commit and source archive digest recorded. Re-verify notices if vendoring or redistributing.",
+      "upstream_release": "v1.3",
+      "upstream_commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+      "upstream_release_commit_signature": "GitHub API verified=true (2026-12-24)",
+      "upstream_source_archive": "meshoptimizer-1.3.tar.gz",
+      "upstream_source_archive_sha256": "d50a0b5e1323ba437c9db32f89436c20652b7393445f8e18c88ae64445b67b77"
     },
     {
       "resource_id": "basis_universal",
