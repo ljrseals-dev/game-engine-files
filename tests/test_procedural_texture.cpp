@@ -1,6 +1,7 @@
 #include <cmath>
 #include "test_util.hpp"
 #include "graphics/procedural_texture.hpp"
+#include "graphics/primitives.hpp"
 using namespace ue::graphics;
 
 int main() {
@@ -33,6 +34,26 @@ int main() {
     for (int channel = 0; channel < 3; ++channel) {
         CHECK(std::fabs(clampedLeft[(size_t)channel] - edgeLeft[(size_t)channel]) < 1e-6f);
         CHECK(std::fabs(clampedRight[(size_t)channel] - edgeRight[(size_t)channel]) < 1e-6f);
+    }
+
+
+    // Textured raster rectangle uses bilinear sampling and the same clipped pixel-centre coverage as FillRect.
+    {
+        Image8 tex; tex.width = 2; tex.height = 1;
+        tex.rgb = {255, 0, 0, 0, 255, 0};
+        auto fb = Framebuffer::Create(4, 2).value();
+        fb.Clear(0, 0, 0);
+        auto target = raster::Target::Make(fb, fb.Bounds());
+        raster::FillTexturedRect(target, 0, 0, 4, 2, 0.5f, tex, 0, 0.5f, 1, 0.5f,
+                                 Material::Opaque(1, 1, 1), TextureAddressMode::Clamp);
+        float left[4] = {}, right[4] = {};
+        CHECK(fb.GetPixel(0, 0, left) && fb.GetPixel(3, 0, right));
+        CHECK(left[0] > left[1] && right[1] > right[0]);
+        CHECK(!fb.WriteFragment(-1, 0, 0.5f, Material::Opaque(1, 1, 1)));
+        fb.Clear(0, 0, 0);
+        raster::FillTexturedRect(target, 0, 0, 4, 2, 0.5f, tex, 0, 0, 1, 1,
+                                 Material::Opaque(1, 1, 1));
+        CHECK(fb.GetPixel(1, 0, left) && left[0] > 0.0f && left[1] > 0.0f);
     }
 
     Image8 empty;
