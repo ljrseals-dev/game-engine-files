@@ -167,3 +167,48 @@ Additional CI evidence after PR #26 was opened:
 - The first mainline repair also fixed `tests/test_acceleration.cpp:20` misleading indentation. Do not treat that earlier failure as the only blocker.
 
 PR #26 itself must remain draft until every required exact-head workflow is complete and green. Update this section with final run IDs and outcomes after the latest PR head has completed all checks.
+
+
+## 9. Live PR recovery update — 2026-12-24
+
+Ground truth remains current `main` at `6044e125cf56c629a51872d6cc167a03a562f8e1` at the time this recovery sequence began. Later merged commits must be recorded before the next integration branch is created.
+
+### Animation PR reconciliation
+- PR #9 and PR #10 were closed as superseded, not merged, after direct file comparison confirmed their graph runtime, retargeting, runtime tests and CMake test registrations are already present on main.
+- Main's `include/animation/skeletal_model.hpp` contains the validation changes plus additional robustness; do not copy the older branch file over it.
+- The old branches remain in GitHub; no history was rewritten.
+- This is not ANIME-11 completion. Graph execution, blend trees/output pose, nested state machines, skeletal clip binding, root motion, controller, serialization, browser/native parity and deterministic replay remain acceptance work.
+
+### Procedural 2D game PR #27
+- Branch: `feat/game-01-procedural-2d-vertical-slice`.
+- Corrected include order in `include/graphics/primitives.hpp` so procedural texture declarations are available before framebuffer dependencies.
+- Expanded Animation Integration workflow path filters to include `include/graphics/**` and the game branch.
+- Corrected-head native run `51540246701`: build PASS; CTest PASS, 54/54; browser contract/production build PASS.
+- ASan/UBSan remained in progress at the time of this update.
+- Do not call the game complete: player/game-state loop, renderer queue/camera integration, collision/gameplay, scripted replay and inspected game artifact remain outstanding.
+
+### Installation PR #28 — selective PR #7 recovery
+- Branch: `integration/cmake-install-mainline-2026-12`.
+- PR #7's stale branch was 8 commits ahead / 169 behind main and diverged. Its package work was selectively ported; no stale CMake file was copied wholesale.
+- PR #28 adds relocatable `UnrealisticEngine::ue`, installed headers/export/config, a staged external consumer CTest, TGZ packaging and a dedicated workflow.
+- Exact-head CMake install package run `51540497666`: PASS.
+- Meshoptimizer optional asset pipeline run `51540497675`: PASS.
+- Baseline performance run `51540497682`: PASS.
+- Portable BVH, UE-R3, UE-02–UE-05 and Animation Integration were still running at the time of this update.
+- Do not close PR #7 until the replacement PR is fully validated and its unique changes are confirmed preserved.
+
+### UE-R3 selective recovery PR #30
+- Branch: `integration/ue-r3-renderer3d-component-detach-2026-12`.
+- Selectively ports the software 3D renderer, deterministic renderer demo/tests, validated framebuffer hot path and guarded component detachment with lifecycle tests.
+- The old PR #18 branch is 16 commits ahead / 86 behind main and diverged; its whole CMake/core/world files were not copied.
+- Exact-head run `51540771067` (UE-R3 mainline integration) was running native and ASan/UBSan jobs at this update.
+- PR #18's exact-head Animation Integration run `51539165238` passed; its R3 native job remained in progress. Historical R3 run `50590259685` passed on an older head and is not a substitute for current-head evidence.
+- Do not close PR #18 until PR #30 is green and all unique R3 changes are accounted for.
+
+### Roadmap PR #29
+- Branch: `docs/ue-roadmap-mainline-refresh-2026-12`.
+- Adds this current-main UE-01→UE-10 roadmap and refreshes the evidence and subsystem boundaries.
+- Original PR #12 remains open until this replacement is reviewed and merged. Its old validation records are not current evidence.
+
+### Current no-merge rule
+Keep PRs #27, #28, #29 and #30 draft/open until their exact-head workflows and artifact inspections finish. Do not infer completion from queued, running, historical or partial jobs. Local configure/build/CTest remain NOT RUN where container DNS prevented cloning; GitHub Actions is the recorded execution authority for these increments.
