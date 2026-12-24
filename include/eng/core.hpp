@@ -194,10 +194,18 @@ public:
             }
         }
 
+        const auto finiteVec = [](const pa::Vec3& v) {
+            return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+        };
+        const auto finiteQuat = [](const pa::Quat& q) {
+            return std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w);
+        };
         const Transform world = WorldTransform(*c);
+        if (!finiteVec(world.position) || !finiteVec(world.scale) || !finiteQuat(world.rotation)) return false;
         Transform local = world;
         if (p) {
             const Transform parentWorld = WorldTransform(*p);
+            if (!finiteVec(parentWorld.position) || !finiteVec(parentWorld.scale) || !finiteQuat(parentWorld.rotation)) return false;
             const pa::Vec3 s = parentWorld.scale;
             const auto invertible = [](float v) { return std::isfinite(v) && std::fabs(v) > 1e-8f; };
             if (!invertible(s.x) || !invertible(s.y) || !invertible(s.z)) return false;
@@ -207,6 +215,7 @@ public:
             local.rotation = (parentRotation.Conjugate() * world.rotation).Normalized();
             local.scale = {world.scale.x / s.x, world.scale.y / s.y, world.scale.z / s.z};
         }
+        if (!finiteVec(local.position) || !finiteVec(local.scale) || !finiteQuat(local.rotation)) return false;
         c->parent_ = parent;
         c->transform = local;
         return true;
