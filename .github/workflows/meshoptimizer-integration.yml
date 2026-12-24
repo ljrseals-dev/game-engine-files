@@ -1,0 +1,60 @@
+name: UE-MESHOPT-01 optional asset pipeline
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "tools/meshopt_asset_pipeline.hpp"
+      - "tools/ue_meshopt_asset_bench.cpp"
+      - "tests/test_meshopt_integration.cpp"
+      - "docs/performance/UE-MESHOPT-01.md"
+      - ".github/workflows/meshoptimizer-integration.yml"
+  push:
+    branches: [feat/ue-meshopt-01-asset-cooker]
+    paths:
+      - "CMakeLists.txt"
+      - "tools/meshopt_asset_pipeline.hpp"
+      - "tools/ue_meshopt_asset_bench.cpp"
+      - "tests/test_meshopt_integration.cpp"
+      - "docs/performance/UE-MESHOPT-01.md"
+      - ".github/workflows/meshoptimizer-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  meshoptimizer-host-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact upstream commit
+        env:
+          MESHOPT_COMMIT: 9e1f07b159d3cb777f1c67ed31fc11fd117986f4
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/meshoptimizer"
+          git -C "$RUNNER_TEMP/meshoptimizer" remote add origin https://github.com/zeux/meshoptimizer.git
+          git -C "$RUNNER_TEMP/meshoptimizer" fetch --depth=1 origin "$MESHOPT_COMMIT"
+          git -C "$RUNNER_TEMP/meshoptimizer" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/meshoptimizer" rev-parse HEAD)" = "$MESHOPT_COMMIT"
+      - name: Configure opt-in host asset tools
+        run: |
+          cmake -S . -B build-meshopt \
+            -DUE_WERROR=ON \
+            -DUE_ENABLE_MESHOPT_TOOLS=ON \
+            -DUE_MESHOPT_SOURCE_DIR="$RUNNER_TEMP/meshoptimizer"
+      - name: Build engine and meshoptimizer adapter
+        run: cmake --build build-meshopt --parallel 2
+      - name: Run engine and meshoptimizer tests
+        run: ctest --test-dir build-meshopt --output-on-failure
+      - name: Capture deterministic asset-cooker benchmark
+        run: |
+          mkdir -p artifacts
+          ./build-meshopt/ue_meshopt_asset_bench 256 > artifacts/meshopt-benchmark.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ue-meshopt-01-host-evidence
+          path: artifacts/meshopt-benchmark.csv
+          if-no-files-found: error
+          retention-days: 30
