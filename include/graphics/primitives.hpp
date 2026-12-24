@@ -7,6 +7,7 @@
 #include <vector>
 #include "core/math.hpp"
 #include "graphics/framebuffer.hpp"
+#include "graphics/procedural_texture.hpp"
 
 namespace ue::graphics::raster {
 
