@@ -177,6 +177,41 @@ public:
         c->parent_ = parent;
         return true;
     }
+
+    // Reparent while preserving the actor's composed world-space TRS transform.
+    // A parent with a zero/non-finite scale cannot be inverted and is rejected without mutation.
+    bool SetParentKeepWorld(ActorId child, ActorId parent) {
+        Actor* c = FindById(child);
+        if (!c) return false;
+        Actor* p = nullptr;
+        if (parent != kInvalidActor) {
+            p = FindById(parent);
+            if (!p || parent == child) return false;
+            for (ActorId ancestor = parent; ancestor != kInvalidActor;) {
+                if (ancestor == child) return false;
+                Actor* current = FindById(ancestor);
+                ancestor = current ? current->parent_ : kInvalidActor;
+            }
+        }
+
+        const Transform world = WorldTransform(*c);
+        Transform local = world;
+        if (p) {
+            const Transform parentWorld = WorldTransform(*p);
+            const pa::Vec3 s = parentWorld.scale;
+            const auto invertible = [](float v) { return std::isfinite(v) && std::fabs(v) > 1e-8f; };
+            if (!invertible(s.x) || !invertible(s.y) || !invertible(s.z)) return false;
+            const pa::Quat parentRotation = parentWorld.rotation.Normalized();
+            local.position = parentRotation.Conjugate().Rotate(world.position - parentWorld.position);
+            local.position = {local.position.x / s.x, local.position.y / s.y, local.position.z / s.z};
+            local.rotation = (parentRotation.Conjugate() * world.rotation).Normalized();
+            local.scale = {world.scale.x / s.x, world.scale.y / s.y, world.scale.z / s.z};
+        }
+        c->parent_ = parent;
+        c->transform = local;
+        return true;
+    }
+
     std::vector<Actor*> Children(ActorId parent) const {
         std::vector<Actor*> r;
         for (Actor* a : Actors()) if (a->parent_ == parent && parent != kInvalidActor) r.push_back(a);
