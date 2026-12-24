@@ -153,3 +153,17 @@ For every PR and the overall build, record:
 - Merge recommendation only when all required checks are green on the exact candidate head.
 
 **Acceptance state must remain INSUFFICIENT_EVIDENCE until all required gates pass. Never equate an open PR, successful compilation, a passing subset, or a generated demo with a completed engine.**
+
+
+## 8. Recovery branch update — 2026-12-24
+
+A recovery PR was opened as **PR #26** from `fix/pr-recovery-animation-ci-2026-12`, initially based on main `0c0788c721e99cdb449a6f446c588869f55cef7e`. It fixes the resource enum and two warnings-as-errors issues found during validation, and adds an ASan/UBSan job to Animation Integration.
+
+Additional CI evidence after PR #26 was opened:
+- Resource validation run `51538852022`: PASS.
+- Animation Integration run `51538851998`: native and sanitizer builds/CTest still in progress at the time of this update; browser contract/production build PASS.
+- UE-02–UE-05 run `51538852167`: browser job PASS; native and sanitizer still in progress at the time of this update.
+- UE-PERF-01-RAY run `51538852131`: FAILED at `tests/test_graphics.cpp` because framebuffer readback arrays and a depth sample were not initialized before use. Corrected on PR #26 by zero-initializing the readback arrays and depth value; exact-head rerun required.
+- The first mainline repair also fixed `tests/test_acceleration.cpp:20` misleading indentation. Do not treat that earlier failure as the only blocker.
+
+PR #26 itself must remain draft until every required exact-head workflow is complete and green. Update this section with final run IDs and outcomes after the latest PR head has completed all checks.
