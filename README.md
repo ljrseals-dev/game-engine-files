@@ -115,6 +115,10 @@ c.walker_ik_smoothing = 0.2f;
 
 See `scenes/viewport.scene`. Statements are `world`, `render`, `view`, `actor`, `component`. Unknown keys or types fail loudly.
 
+## Optional host-side mesh asset cooking
+
+An opt-in meshoptimizer v1.3 adapter is available for deterministic indexed-triangle asset preparation. The default engine remains standard-library-only; no automatic dependency download or runtime link is introduced. See [UE-MESHOPT-01](docs/performance/UE-MESHOPT-01.md) for the pinned revision, license evidence, build command, and acceptance limits.
+
 ## Related technical references
 
 - [anime.js](https://github.com/juliangarnier/anime) — JavaScript animation library useful for web-based editor interfaces, UI transitions, and browser-side motion. Reference only; Anime.js 3.2.2 remains browser-only and is not a native C++ runtime dependency.
