@@ -211,3 +211,28 @@ The graph/state-machine/retargeting foundation and tests are already in main. Th
 - Current-main roadmap and prompt successor after PR #32.
 - Exact-head environment validation pending.
 - Only PRs #35, #36 and #37 remain open; all earlier source PRs were closed as superseded after porting or verifying their unique work. Branch history remains preserved.
+
+
+## 17. Latest current-main candidate evidence — 2026-12-24
+
+### PR #35 procedural textures
+- Head `1c07907929b85cebc1d83d52695a544232fc6266`.
+- CMake install workflow `51542981951`: PASS, including staged consumer, full CTest, TGZ archive inspection and upload.
+- Animation Integration `51542981891`: native CTest **58/58 PASS**, browser contract/production build PASS; sanitizer CTest still running.
+- UE-R3 mainline `51542981889`: native build/CTest PASS; sanitizer running.
+- UE-R3 Environment Validation `51542981885`: browser and machine discovery PASS; native running.
+- UE-02–UE-05 `51542981883`: browser PASS; native/sanitizers running.
+- Meshoptimizer `51542981881`: PASS.
+- Portable BVH `51542981880` and baseline `51542981860`: PASS.
+
+### PR #36 preserve-world reparent
+- Head `571e0fbf9edb8ba9a466438ca3151a90ce89db63`.
+- Animation Integration `51543023083`: web contract PASS; native/sanitizer running.
+- UE-02–UE-05 `51543022913`: browser PASS; native/sanitizer running.
+- UE-R3 mainline `51543022879`: native build/CTest PASS; sanitizer running.
+- UE-R3 Environment Validation `51543022838`: browser and machine discovery PASS; native running.
+- Performance baseline `51543022901`: running.
+
+### PR #37 documentation
+- Current-main documentation refresh based on `0199c71d0f620583e7d008612c5dce312208aaec`.
+- Browser and machine discovery passed on its environment workflow; native CTest still running.
