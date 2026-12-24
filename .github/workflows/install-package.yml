@@ -32,8 +32,21 @@ jobs:
         run: cmake --install build --prefix "$PWD/dist/install"
       - name: Build TGZ package
         run: cpack --config build/CPackConfig.cmake -G TGZ
-      - name: Inspect package contents
+      - name: Inspect staged install and package archive
         run: |
           test -f dist/install/include/ue/ue.hpp
           test -f dist/install/lib/cmake/UnrealisticEngine/UnrealisticEngineConfig.cmake
-          ls -lh unrealistic-engine-0.4.0-*.tar.gz
+          archive="$(find . -maxdepth 1 -type f -name 'unrealistic-engine-0.4.0-*.tar.gz' -print -quit)"
+          test -n "$archive"
+          tar -tzf "$archive" > package-files.txt
+          grep -q 'include/ue/ue.hpp' package-files.txt
+          grep -q 'UnrealisticEngineConfig.cmake' package-files.txt
+          grep -q 'LICENSE' package-files.txt
+          sha256sum "$archive"
+      - name: Upload install package evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: unrealistic-engine-cmake-package
+          path: |
+            unrealistic-engine-0.4.0-*.tar.gz
+            package-files.txt
