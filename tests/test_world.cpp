@@ -92,7 +92,7 @@ int main() {
         oldParent.transform.scale = {2, 2, 2};
         Actor& newParent = w.Spawn("new-parent", {-3, 5, 0});
         newParent.transform.rotation = pa::Quat::FromAxisAngle({0, 0, 1}, -0.6f);
-        newParent.transform.scale = {0.5f, 0.5f, 0.5f};
+        newParent.transform.scale = {0.5f, 1.5f, 0.75f};
         Actor& child = w.Spawn("preserved-child", {1, 2, 3});
         child.transform.rotation = pa::Quat::FromAxisAngle({0, 1, 0}, 0.2f);
         child.transform.scale = {1.5f, 0.75f, 2.0f};
