@@ -85,6 +85,15 @@ public:
         for (auto& c : comps_) if (auto* t = dynamic_cast<T*>(c.get())) r.push_back(t);
         return r;
     }
+    // Detach one owned component. Structural removal is refused during world traversal.
+    // A component that began receives EndPlay exactly once before ownership is released.
+    bool RemoveComponent(Component* component);
+    template <class T>
+    bool RemoveComponent() {
+        for (auto& c : comps_)
+            if (dynamic_cast<T*>(c.get())) return RemoveComponent(c.get());
+        return false;
+    }
     // Components in attach order (the actor owns them; pointers stay valid while the actor lives).
     std::vector<Component*> Components() const {
         std::vector<Component*> r;
@@ -300,5 +309,21 @@ private:
     ActorId nextId_ = 1;
     bool ticking_ = false;
 };
+
+
+inline bool Actor::RemoveComponent(Component* component) {
+    if (!component || !world_ || world_->IsStepping()) return false;
+    auto it = std::find_if(comps_.begin(), comps_.end(),
+                           [component](const std::unique_ptr<Component>& owned) { return owned.get() == component; });
+    if (it == comps_.end()) return false;
+    std::unique_ptr<Component> detached = std::move(*it);
+    comps_.erase(it);
+    if (detached->begun_) {
+        detached->begun_ = false;
+        detached->EndPlay();
+    }
+    detached->owner_ = nullptr;
+    return true;
+}
 
 }  // namespace eng
