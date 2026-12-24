@@ -167,3 +167,48 @@ Additional CI evidence after PR #26 was opened:
 - The first mainline repair also fixed `tests/test_acceleration.cpp:20` misleading indentation. Do not treat that earlier failure as the only blocker.
 
 PR #26 itself must remain draft until every required exact-head workflow is complete and green. Update this section with final run IDs and outcomes after the latest PR head has completed all checks.
+
+
+## 9. Live PR recovery — 2026-12-24
+
+- PR #9 and #10 were closed as superseded after their graph runtime, retargeting, tests and CMake registrations were confirmed present on main. This does not complete ANIME-11.
+- PR #7 is a stale install branch; selective replacement was created as PR #28 and then re-based without rewriting history into PR #32 after the UE-R3 merge.
+- PR #12 is a stale roadmap branch; its refreshed successor was PR #29 and is now superseded by this current-main docs branch.
+- PR #18 is a stale UE-R3 branch; unique renderer/component-detach work was selectively ported to PR #30 and merged after exact-head native and sanitizer validation.
+- PR #27's procedural texture work was selectively ported after the PR #30 merge to PR #31 to avoid CMake test-list conflicts.
+- Do not merge stale source branches wholesale. Preserve their history and close only after replacements are validated.
+
+## 10. Exact-head evidence
+
+### PR #30 UE-R3 mainline integration
+- Head `6efd03e48867d2b7451899527f0f882ab6d85ac7`.
+- Run `51540771067`: native warnings-as-errors build PASS; full CTest **56/56 PASS**; ASan/UBSan CTest **56/56 PASS**.
+- `demo_renderer3d` and `check_renderer3d_png` PASS.
+- Artifact `ue-r3-native-evidence`, SHA-256 `4f5ff544f6623aeefcb20bead53c9730f460ad246004e21990545fed9ca37125`.
+- Merged to main as `0ad3e5e1a08cf22a1da7837920134b953645adfc`.
+- This validates the renderer3D and component-detach increment only, not full UE-02–UE-05.
+
+### PR #27 procedural texture source evidence
+- Head `22f04f5fedd180e75a581996e0ed01ed63036d4a`.
+- Animation Integration `51540246701`: native build PASS, CTest **54/54 PASS**, browser contract and production build PASS; sanitizer was still running at the last source-branch check.
+- UE-02–UE-05 `51540246543`: native build/CTest, browser and sanitizer PASS.
+- Portable BVH `51540246418`, meshoptimizer `51540246368`, performance baseline `51540246364`: PASS.
+- The post-R3 mainline replacement is PR #31; it requires its own exact-head CI.
+
+### PR #28 install source evidence
+- Head `9210481e12e413e0132f615c5c0da15ed5b14052`.
+- CMake install package `51540497666`, meshoptimizer `51540497675`, baseline `51540497682`, portable BVH `51540497600`: PASS.
+- Post-R3 replacement is PR #32; it adds TGZ archive inspection, SHA-256 and artifact upload and requires its own exact-head CI.
+
+## 11. Current mainline and remaining PRs
+
+**Current main:** `0ad3e5e1a08cf22a1da7837920134b953645adfc`.
+
+- PR #31: procedural textures and textured rasterization, mainline-based replacement for #27.
+- PR #32: relocatable CMake development package, mainline-based replacement for #7/#28.
+- PR #33 (if opened): current-main roadmap and recovery prompt refresh after PR #30.
+- PR #18, #27, #28 and #29 remain historical/source branches and must not be merged as-is.
+
+Animation remains incomplete. Required remaining work: executable graph nodes, blend trees and output-pose evaluation, nested state machines, skeletal clip binding/root motion, retarget compatibility, full IK validation, character controller, versioned serialization, browser/native parity, deterministic replay and lifecycle soak.
+
+Keep PR #31 and #32 draft until exact-head native, full CTest, ASan/UBSan, relevant browser and integration workflows pass. For PR #32 also inspect the TGZ archive contents and verify the uploaded archive hash. Keep all unsupported platform claims explicit; no Dreamcast/SH-4 support is implied.
