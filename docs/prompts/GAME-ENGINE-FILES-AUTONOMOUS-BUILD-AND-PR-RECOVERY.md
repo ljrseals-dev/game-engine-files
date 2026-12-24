@@ -212,3 +212,35 @@ Ground truth remains current `main` at `6044e125cf56c629a51872d6cc167a03a562f8e1
 
 ### Current no-merge rule
 Keep PRs #27, #28, #29 and #30 draft/open until their exact-head workflows and artifact inspections finish. Do not infer completion from queued, running, historical or partial jobs. Local configure/build/CTest remain NOT RUN where container DNS prevented cloning; GitHub Actions is the recorded execution authority for these increments.
+
+
+## 10. Latest exact-head validation update — 2026-12-24
+
+### PR #30 UE-R3 mainline integration
+- Exact head: `6efd03e48867d2b7451899527f0f882ab6d85ac7`.
+- Run `51540771067`, native job `159288916979`: configure PASS, warnings-as-errors build PASS, full CTest **56/56 PASS**.
+- New renderer checks: `demo_renderer3d` PASS; `check_renderer3d_png` PASS.
+- Artifact `ue-r3-native-evidence`, SHA-256 `4f5ff544f6623aeefcb20bead53c9730f460ad246004e21990545fed9ca37125`.
+- ASan/UBSan job `159288916227`: build PASS; sanitizer CTest was still running at this update.
+- Do not merge until sanitizer CTest completes and artifact contents are inspected.
+
+### PR #27 procedural texture
+- Exact head `22f04f5fedd180e75a581996e0ed01ed63036d4a`.
+- Animation Integration run `51540246701`: native build PASS, CTest **54/54 PASS**, browser contract/production build PASS; ASan/UBSan CTest still running.
+- UE-02–UE-05 run `51540246543`: native build/CTest PASS, browser PASS, ASan/UBSan PASS.
+- Portable BVH `51540246418`, meshoptimizer `51540246368`, performance baseline `51540246364`: PASS.
+
+### PR #28 CMake installation
+- Exact head `9210481e12e413e0132f615c5c0da15ed5b14052`.
+- CMake install package run `51540497666`: PASS.
+- Meshoptimizer `51540497675`, performance baseline `51540497682`, portable BVH `51540497600`: PASS.
+- UE-R3 `51540497652`, UE-02–UE-05 `51540497614`, Animation Integration `51540497635`: browser/native portions had passed or were still running as reported; sanitizer and remaining native checks still in progress.
+
+### Remaining exact-head jobs
+- PR #27 Animation Integration ASan/UBSan.
+- PR #18 UE-R3 native validation (older source branch; do not merge).
+- PR #28 UE-R3, UE-02–UE-05 and Animation Integration checks.
+- PR #29 documentation branch's UE-R3 workflow.
+- PR #30 ASan/UBSan CTest.
+
+Keep all candidate PRs draft until every required exact-head check finishes, then inspect artifacts and reconcile source branches before merge/closure.
