@@ -6,6 +6,7 @@
 #include <cmath>
 #include <vector>
 #include "core/math.hpp"
+#include "graphics/procedural_texture.hpp"
 #include "graphics/framebuffer.hpp"
 
 namespace ue::graphics::raster {
@@ -44,6 +45,34 @@ inline void FillRect(Target& t, float x0, float y0, float x1, float y1, float z,
 }
 
 // Pixels whose centre is within `r` of (cx,cy).
+// Textured axis-aligned rectangle. UVs are interpolated at pixel centres; texture addressing is explicit.
+// Tint RGB multiplies sampled RGB, while tint alpha/intensity/blend/depth settings retain Material semantics.
+inline void FillTexturedRect(Target& t, float x0, float y0, float x1, float y1, float z,
+                             const Image8& texture, float u0 = 0.0f, float v0 = 0.0f,
+                             float u1 = 1.0f, float v1 = 1.0f,
+                             const Material& tint = Material{},
+                             TextureAddressMode address = TextureAddressMode::Repeat) {
+    if (!t.Ok() || !texture.Valid() || !tint.Valid() ||
+        !std::isfinite(x0) || !std::isfinite(y0) || !std::isfinite(x1) || !std::isfinite(y1) ||
+        !std::isfinite(u0) || !std::isfinite(v0) || !std::isfinite(u1) || !std::isfinite(v1) ||
+        !std::isfinite(z) || z < 0.0f || z > 1.0f) return;
+    if (x1 < x0) { std::swap(x0, x1); std::swap(u0, u1); }
+    if (y1 < y0) { std::swap(y0, y1); std::swap(v0, v1); }
+    if (x1 <= x0 || y1 <= y0) return;
+    const int ix0 = std::max(t.clip.x0, detail::CeilI(x0 - 0.5f));
+    const int ix1 = std::min(t.clip.x1, detail::CeilI(x1 - 0.5f));
+    const int iy0 = std::max(t.clip.y0, detail::CeilI(y0 - 0.5f));
+    const int iy1 = std::min(t.clip.y1, detail::CeilI(y1 - 0.5f));
+    for (int y = iy0; y < iy1; ++y) for (int x = ix0; x < ix1; ++x) {
+        const float fx = ((x + 0.5f) - x0) / (x1 - x0);
+        const float fy = ((y + 0.5f) - y0) / (y1 - y0);
+        const auto texel = SampleTexture(texture, u0 + (u1 - u0) * fx, v0 + (v1 - v0) * fy, address);
+        Material shaded = tint;
+        shaded.r *= texel[0]; shaded.g *= texel[1]; shaded.b *= texel[2];
+        if (shaded.Valid()) t.fb->WriteFragment(x, y, z, shaded);
+    }
+}
+
 inline void FillCircle(Target& t, float cx, float cy, float r, float z, const Material& m) {
     if (!t.Ok() || !std::isfinite(cx) || !std::isfinite(cy) || !std::isfinite(r) || r < 0) return;
     int x0 = std::max(t.clip.x0, detail::FloorI(cx - r - 0.5f)), x1 = std::min(t.clip.x1, detail::CeilI(cx + r + 0.5f));
