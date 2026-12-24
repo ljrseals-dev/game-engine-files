@@ -6,13 +6,14 @@ on:
     paths:
       - "CMakeLists.txt"
       - "include/animation/**"
+      - "include/graphics/**"
       - "tests/**"
       - "web/**"
       - "docs/ANIMATION_*.md"
       - "docs/ANIME_INTEGRATION.md"
       - ".github/workflows/animation-integration.yml"
   push:
-    branches: [feat/animejs-professional-animation-editor, feat/anime-animation-pipeline-completion]
+    branches: [feat/animejs-professional-animation-editor, feat/anime-animation-pipeline-completion, feat/game-01-procedural-2d-vertical-slice]
     paths:
       - "CMakeLists.txt"
       - "include/animation/**"
