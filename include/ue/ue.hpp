@@ -5,6 +5,7 @@
 #include "ue/color_grading.hpp"
 #include "ue/render_pipeline.hpp"
 #include "ue/coefficients.hpp"
+#include "graphics/bvh.hpp"
 
 // Re-export the procedural-anim + engine layer under a unified name
 #include "eng/eng.hpp"

@@ -1,0 +1,9 @@
+FarzadRender source reuse notice
+
+Upstream project: FarzadRender
+Repository: https://github.com/farzyness/FarzadRender
+Audited commit: 26be4b9e48d39eaefe9d2f50ab526188dd308fa4
+License: MIT
+Copyright: Copyright (c) 2026 Farzad Mesbahi
+
+The UE-FARZAD-01 initial CPU BVH is an independent implementation and does not copy FarzadRender source. If later work copies or adapts substantial upstream source, preserve the upstream copyright and MIT permission notice in the distributed source and include the full MIT license text in the distribution.
