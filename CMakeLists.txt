@@ -1,9 +1,73 @@
 cmake_minimum_required(VERSION 3.14)
 project(UnrealisticEngine VERSION 0.4.0 LANGUAGES CXX)
 
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
 add_library(ue INTERFACE)
-target_include_directories(ue INTERFACE include)
+add_library(UnrealisticEngine::ue ALIAS ue)
+set_target_properties(ue PROPERTIES EXPORT_NAME ue)
+target_include_directories(ue INTERFACE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
 target_compile_features(ue INTERFACE cxx_std_17)
+
+
+# ---- relocatable C++ development package
+set(UE_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/UnrealisticEngine"
+    CACHE STRING "Install directory for UnrealisticEngine CMake package files")
+install(TARGETS ue EXPORT UnrealisticEngineTargets
+  INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+  COMPONENT Development
+)
+install(EXPORT UnrealisticEngineTargets
+  FILE UnrealisticEngineTargets.cmake
+  NAMESPACE UnrealisticEngine::
+  DESTINATION ${UE_INSTALL_CMAKEDIR}
+  COMPONENT Development
+)
+configure_package_config_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/cmake/UnrealisticEngineConfig.cmake.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/UnrealisticEngineConfig.cmake"
+  INSTALL_DESTINATION ${UE_INSTALL_CMAKEDIR}
+)
+write_basic_package_version_file(
+  "${CMAKE_CURRENT_BINARY_DIR}/UnrealisticEngineConfigVersion.cmake"
+  VERSION ${PROJECT_VERSION}
+  COMPATIBILITY SameMajorVersion
+)
+install(FILES
+  "${CMAKE_CURRENT_BINARY_DIR}/UnrealisticEngineConfig.cmake"
+  "${CMAKE_CURRENT_BINARY_DIR}/UnrealisticEngineConfigVersion.cmake"
+  DESTINATION ${UE_INSTALL_CMAKEDIR}
+  COMPONENT Development
+)
+install(FILES LICENSE README.md
+  DESTINATION ${CMAKE_INSTALL_DOCDIR}
+  COMPONENT Documentation
+)
+
+option(UE_ENABLE_SYSTEM_PACKAGES "Enable CPack DEB/RPM package generators" OFF)
+set(CPACK_PACKAGE_NAME "unrealistic-engine")
+set(CPACK_PACKAGE_VENDOR "LEWIS Seals Publishing L3C")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Unrealistic Engine C++17 development package")
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+set(CPACK_PACKAGE_CONTACT "Project maintainers")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/ljrseals-dev/game-engine-files")
+set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+set(CPACK_COMPONENTS_ALL Development Documentation)
+set(CPACK_GENERATOR "TGZ")
+if(UE_ENABLE_SYSTEM_PACKAGES AND UNIX AND NOT APPLE)
+  list(APPEND CPACK_GENERATOR DEB RPM)
+  set(CPACK_DEBIAN_PACKAGE_MAINTAINER "LEWIS Seals Publishing L3C")
+  set(CPACK_DEBIAN_PACKAGE_SECTION "devel")
+  set(CPACK_RPM_PACKAGE_LICENSE "MIT")
+  set(CPACK_RPM_PACKAGE_GROUP "Development/Tools")
+endif()
+include(CPack)
 
 option(UE_BUILD_TESTS "Build tests, demos and tools" ON)
 option(UE_AUDIO "Build the optional MIDI/SoundFont audio module" OFF)
@@ -75,6 +139,13 @@ if(UE_BUILD_TESTS)
   enable_testing()
   set(UE_OUT "${CMAKE_BINARY_DIR}/outputs")
   file(MAKE_DIRECTORY "${UE_OUT}")
+  add_test(NAME install_package_consumer
+    COMMAND ${CMAKE_COMMAND}
+      -DUE_BUILD_DIR=${CMAKE_BINARY_DIR}
+      -DUE_TEST_ROOT=${CMAKE_BINARY_DIR}/install-consumer-test
+      -DUE_CMAKE_COMMAND=${CMAKE_COMMAND}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/consumer_test.cmake
+  )
 
   # ---- unit / integration tests (each is one executable; exit code != 0 on any failed check)
   set(UE_TESTS test_main test_edge test_engine test_core test_runtime test_input test_world test_graphics test_bvh
