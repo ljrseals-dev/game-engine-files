@@ -34,6 +34,17 @@ jobs:
       - name: Run CTest
         run: ctest --test-dir build --output-on-failure
 
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure ASan and UBSan tests
+        run: cmake -S . -B build-asan -DUE_WERROR=ON -DUE_SANITIZE=address,undefined -DCMAKE_BUILD_TYPE=Debug
+      - name: Build sanitized targets
+        run: cmake --build build-asan --parallel 2
+      - name: Run sanitized CTest
+        run: ctest --test-dir build-asan --output-on-failure
+
   web-contract:
     runs-on: ubuntu-latest
     steps:

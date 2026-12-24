@@ -17,5 +17,9 @@ int main(){
  auto moved=tris;for(auto& t:moved){t.a.z+=2;t.b.z+=2;t.c.z+=2;}CHECK(b.Refit(moved));CHECK(b.Intersect({{4.25f,7.25f,5},{0,0,-1},0,10},h));CHECK(std::fabs(h.distance-3)<1e-5f);
  CHECK(!b.Refit({}));auto bad=tris;bad[0].a.x=std::numeric_limits<float>::quiet_NaN();CHECK(!b.Build(bad));CHECK(b.Stats().primitive_count==512);
  CpuBvh empty;CHECK(empty.Build({}));CHECK(!empty.Intersect({{0,0,1},{0,0,-1}},h));CHECK(empty.Query({{-1,-1,-1},{1,1,1}},ids)&&ids.empty());
- if(failures)return 1;std::cout<<"BVH tests passed: nodes="<<s.node_count<<" leaves="<<s.leaf_count<<" bytes="<<s.memory_bytes<<"\n";return 0;
+ if (failures) return 1;
+ std::cout << "BVH tests passed: nodes=" << s.node_count
+           << " leaves=" << s.leaf_count
+           << " bytes=" << s.memory_bytes << "\n";
+ return 0;
 }

@@ -61,7 +61,7 @@ int main() {
         fb.Clear(0, 0, 0); raster::FillCircle(t, 20, 20, 5, 0.5f, w);
         int n = CountLit(fb); CHECK(n > 70 && n < 90);  // ~ pi*25 = 78.5
         float p[4]; fb.GetPixel(20, 20, p); CHECK(p[0] == 1); fb.GetPixel(20, 27, p); CHECK(p[0] == 0);
-        bool sym = true; for (int dy = -6; dy <= 6; ++dy) for (int dx = -6; dx <= 6; ++dx) { float a[4], b[4]; fb.GetPixel(20 + dx, 20 + dy, a); fb.GetPixel(19 - dx, 19 - dy, b); sym = sym && a[0] == b[0]; }
+        bool sym = true; for (int dy = -6; dy <= 6; ++dy) for (int dx = -6; dx <= 6; ++dx) { float a[4] = {}, b[4] = {}; fb.GetPixel(20 + dx, 20 + dy, a); fb.GetPixel(19 - dx, 19 - dy, b); sym = sym && a[0] == b[0]; }
         CHECK(sym);
         fb.Clear(0, 0, 0); raster::FillCircle(t, 20, 20, -1, 0.5f, w); raster::FillCircle(t, NAN, 20, 3, 0.5f, w); CHECK(CountLit(fb) == 0);
         fb.Clear(0, 0, 0); raster::FillCircle(t, 0, 0, 1e9f, 0.5f, w); CHECK(CountLit(fb) == 1600);
@@ -96,7 +96,7 @@ int main() {
         Material nodepth = Material::Opaque(1, 1, 0); nodepth.depthTest = false;
         raster::FillRect(t, 0, 0, 4, 4, 0.99f, nodepth); fb.GetPixel(1, 1, p); CHECK(p[0] == 1 && p[1] == 1);
         fb.Clear(0, 0, 0); raster::FillRect(t, 0, 0, 4, 4, 0.5f, Material::Transparent(1, 1, 1, 0.5f)); fb.GetPixel(0, 0, p);
-        CHECK_NEAR(p[0], 0.5, 1e-6); float d; fb.GetDepth(0, 0, d); CHECK(d == 1.0f);  // transparent does not write depth
+        CHECK_NEAR(p[0], 0.5, 1e-6); float d = 0.0f; fb.GetDepth(0, 0, d); CHECK(d == 1.0f);  // transparent does not write depth
         raster::FillRect(t, 0, 0, 4, 4, 0.5f, Material::Glow(1, 0, 0, 4.0f, 0.5f)); fb.GetPixel(0, 0, p); CHECK_NEAR(p[0], 2.5, 1e-6);  // HDR > 1 preserved
         Material bad = Material::Opaque(-1, 0, 0); CHECK(!bad.Valid()); Material nan = Material::Opaque(NAN, 0, 0); CHECK(!nan.Valid());
         // The public framebuffer entry point enforces the same material/depth contract as RenderQueue.
