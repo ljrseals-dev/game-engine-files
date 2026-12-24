@@ -212,3 +212,26 @@ PR #26 itself must remain draft until every required exact-head workflow is comp
 Animation remains incomplete. Required remaining work: executable graph nodes, blend trees and output-pose evaluation, nested state machines, skeletal clip binding/root motion, retarget compatibility, full IK validation, character controller, versioned serialization, browser/native parity, deterministic replay and lifecycle soak.
 
 Keep PR #31 and #32 draft until exact-head native, full CTest, ASan/UBSan, relevant browser and integration workflows pass. For PR #32 also inspect the TGZ archive contents and verify the uploaded archive hash. Keep all unsupported platform claims explicit; no Dreamcast/SH-4 support is implied.
+
+
+## 12. Follow-up PR validation and correction — 2026-12-24
+
+### PR #31 procedural texture integration
+- First post-R3 candidate head `319949a20325192d668a5dca76591363229a28d7` failed because the selective copy retained the old `primitives.hpp` and omitted `FillTexturedRect`.
+- Corrected by explicitly updating the existing header from the validated source branch, preserving the new mainline base and renderer3d changes.
+- Current head: `3dcbddb9bfbbac272c39c474172e3a1d1f0567be`.
+- Exact-head Animation Integration run `51541686198`: web contract passed; native and sanitizer builds running.
+- Other exact-head workflows queued at this update. Do not rely on the failed earlier head.
+
+### PR #32 CMake install package integration
+- Current head: `ed0717992594f136fe4bd0dc04b689282741d00b`.
+- Exact-head CMake install workflow `51541488965`: PASS. Warnings-as-errors configure/build, full CTest including staged external consumer, install, TGZ package build, archive listing/content checks and artifact upload all passed.
+- Artifact `unrealistic-engine-cmake-package`, SHA-256 `f3868efc691b5dee3db489348db420907e033038becd3df2cbdc816a02594243`.
+- Remaining UE-R3, UE-02–UE-05, animation and performance workflows were still running at this update.
+
+### PR #34 remaining PR #18 hierarchy feature
+- Branch: `integration/ue-world-reparent-preserve-mainline-2026-12`.
+- Selectively ports `World::SetParentKeepWorld` with preserve-position/rotation/scale, detach-to-root, invalid-parent and singular-scale rejection tests.
+- Current head: `8b99c73556ebaffae63df74bea2eb5f22c3c98d6`.
+- Exact-head UE-R3, UE-02–UE-05, animation and performance workflows queued at this update.
+- This accounts for the principal unique hierarchy feature not included in merged PR #30. Do not close source PR #18 until PR #34 validates and is merged.
