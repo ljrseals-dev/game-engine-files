@@ -1,0 +1,43 @@
+name: UE-PERF-01-RAY portable BVH
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "include/graphics/acceleration_structure.hpp"
+      - "tests/test_acceleration.cpp"
+      - "tools/ue_bvh_bench.cpp"
+      - "docs/performance/UE_PERF_01_RAY.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/ue-perf-01-ray.yml"
+  push:
+    branches: [feat/ue-perf-01-ray-bvh]
+    paths:
+      - "include/graphics/acceleration_structure.hpp"
+      - "tests/test_acceleration.cpp"
+      - "tools/ue_bvh_bench.cpp"
+      - "docs/performance/UE_PERF_01_RAY.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/ue-perf-01-ray.yml"
+permissions:
+  contents: read
+jobs:
+  portable-bvh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C++17 with warnings as errors
+        run: cmake -S . -B build -DUE_WERROR=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build engine tests and BVH benchmark
+        run: cmake --build build --parallel 2
+      - name: Run complete CTest suite
+        run: ctest --test-dir build --output-on-failure
+      - name: Run deterministic BVH benchmark smoke workload
+        run: |
+          mkdir -p artifacts
+          ./build/ue_bvh_bench 64 20000 | tee artifacts/ue-perf-01-ray-bvh.csv
+      - name: Upload benchmark evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-perf-01-ray-bvh
+          path: artifacts/ue-perf-01-ray-bvh.csv
+          if-no-files-found: error
