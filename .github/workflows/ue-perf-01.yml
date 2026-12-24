@@ -1,0 +1,48 @@
+name: UE-PERF-01 baseline
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/ue_bench.cpp"
+      - "docs/performance/**"
+      - ".github/workflows/ue-perf-01.yml"
+      - "CMakeLists.txt"
+      - "include/**"
+      - "tests/**"
+  push:
+    branches: [feat/ue-perf-01-foundation]
+    paths:
+      - "tools/ue_bench.cpp"
+      - "docs/performance/**"
+      - ".github/workflows/ue-perf-01.yml"
+      - "CMakeLists.txt"
+      - "include/**"
+      - "tests/**"
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C++17 engine
+        run: cmake -S . -B build -DUE_WERROR=ON
+      - name: Build engine, tests and benchmark
+        run: cmake --build build --parallel 2
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+      - name: Capture repeated baseline benchmark
+        run: |
+          mkdir -p artifacts
+          ./build/ue_bench --warmup 2 --repetitions 15 \
+            --json artifacts/ue-perf-baseline.json \
+            --markdown artifacts/ue-perf-baseline.md
+      - name: Upload baseline reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-perf-01-baseline
+          path: artifacts/ue-perf-baseline.*
+          if-no-files-found: error
