@@ -235,3 +235,25 @@ Keep PR #31 and #32 draft until exact-head native, full CTest, ASan/UBSan, relev
 - Current head: `8b99c73556ebaffae63df74bea2eb5f22c3c98d6`.
 - Exact-head UE-R3, UE-02–UE-05, animation and performance workflows queued at this update.
 - This accounts for the principal unique hierarchy feature not included in merged PR #30. Do not close source PR #18 until PR #34 validates and is merged.
+
+
+## 13. Latest post-R3 PR checks — 2026-12-24
+
+### PR #31 procedural textures
+- Current exact head: `3dcbddb9bfbbac272c39c474172e3a1d1f0567be`.
+- Animation Integration run `51541686198`: native build PASS, CTest **57/57 PASS**, browser contract/production build PASS; sanitizer CTest still running.
+- UE-PERF-01-RAY `51541686152`: PASS.
+- UE-MESHOPT-01 `51541686227`: PASS.
+- The previous candidate `319949a...` failed because the existing `primitives.hpp` had not actually been updated (the first attempt used create-file semantics on an existing file). The fix was an explicit update of the existing file, verified by `FillTexturedRect` presence and current-head CTest. Never count the failed candidate as evidence for current head.
+
+### PR #32 install package
+- Exact head: `ed0717992594f136fe4bd0dc04b689282741d00b`.
+- Install package run `51541488965`: PASS including full CTest, staged consumer, TGZ creation, archive content checks and artifact upload.
+- Artifact `unrealistic-engine-cmake-package`, SHA-256 `f3868efc691b5dee3db489348db420907e033038becd3df2cbdc816a02594243`.
+- Performance baseline `51541489195`, meshoptimizer `51541489036`, portable BVH `51541489006`: PASS.
+- UE-R3, UE-02–UE-05 and Animation Integration checks still running at this update.
+
+### PR #34 world hierarchy
+- Current exact head: `76a8767c67188217fc43dde5087b658bc48eb86c`.
+- Adds `SetParentKeepWorld` and tests with rotated/nonuniform scale, detach-to-root, invalid/self parent, singular scale and non-finite transform rejection.
+- Exact-head CI runs `51542121045`, `51542120989`, `51542120886`, `51542120879`, `51542120854` were queued at this update.
